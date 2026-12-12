@@ -805,9 +805,11 @@ function contactService(){
 
 /* 账号与 VIP */
 var VIP_CFG_KEY='recycle_vip_cfg_v1', USERS_KEY='recycle_users_v1', SESSION_KEY='recycle_me_v1';
+var REMOTE_VIP=null;
 function vipCfg(){
+  if(REMOTE_VIP&&typeof REMOTE_VIP==='object') return REMOTE_VIP;
   var c=readLS(VIP_CFG_KEY,null);
-  if(!c||typeof c!=='object') return {enabled:true};
+  if(!c||typeof c!=='object') return {enabled:false};
   return c;
 }
 function usersAll(){ var a=readLS(USERS_KEY,null); return Array.isArray(a)?a:[]; }
@@ -952,6 +954,7 @@ function validData(d){
 function applyRemote(o){
   if(!o||typeof o!=='object') return false;
   if(o.service&&typeof o.service==='object') REMOTE_SVC=o.service;
+  if(o.vip&&typeof o.vip==='object') REMOTE_VIP=o.vip;
   var d=(o.data&&validData(o.data))?o.data:o;
   if(!validData(d)) return false;
   DATA=d; CATS=Object.keys(DATA);
