@@ -791,7 +791,8 @@ function openAbout(){
     '<b>服务方式</b><p>上门取件 + 门店回收</p></div>');
 }
 var SERVICE_KEY='recycle_service_v1';
-function svcCfg(){ var s=readLS(SERVICE_KEY,null); return (s&&typeof s==='object')?s:{}; }
+var REMOTE_SVC=null;
+function svcCfg(){ if(REMOTE_SVC&&typeof REMOTE_SVC==='object') return REMOTE_SVC; var s=readLS(SERVICE_KEY,null); return (s&&typeof s==='object')?s:{}; }
 function contactService(){
   var s=svcCfg(), rows='';
   if(s.phone) rows += '<b>客服电话</b><p><a class="svc-tel" href="tel:'+esc(s.phone)+'">'+esc(s.phone)+'</a></p>';
@@ -937,6 +938,38 @@ function importSync(inp){
   r.readAsText(f);
 }
 
+/* 线上自动同步：读取同目录 data.json（本机 file:// 打开时自动跳过，仍用内置数据） */
+function validData(d){
+  if(!d||typeof d!=='object') return false;
+  var ck=Object.keys(d); if(!ck.length) return false;
+  for(var i=0;i<ck.length;i++){
+    var c=d[ck[i]]; if(!c||typeof c!=='object') return false;
+    var bk=Object.keys(c); if(!bk.length) return false;
+    for(var j=0;j<bk.length;j++){ if(!Array.isArray(c[bk[j]])) return false; }
+  }
+  return true;
+}
+function applyRemote(o){
+  if(!o||typeof o!=='object') return false;
+  if(o.service&&typeof o.service==='object') REMOTE_SVC=o.service;
+  var d=(o.data&&validData(o.data))?o.data:o;
+  if(!validData(d)) return false;
+  DATA=d; CATS=Object.keys(DATA);
+  if(CATS.indexOf(currentCat)<0) currentCat=CATS[0];
+  var bl=Object.keys(DATA[currentCat]||{});
+  if(bl.length&&bl.indexOf(currentBrand)<0) currentBrand=bl[0];
+  renderBrands(); renderModels();
+  return true;
+}
+function pullPrices(){
+  if(location.protocol!=='http:'&&location.protocol!=='https:') return;
+  try{
+    fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(function(r){
+      return r.ok?r.json():null;
+    }).then(function(o){ if(o) applyRemote(o); }).catch(function(){});
+  }catch(e){}
+}
+
 /* 事件 */
 document.getElementById('brandSide').addEventListener('click', function(e){
   var t=e.target.closest('[data-bi]'); if(!t) return;
@@ -972,6 +1005,7 @@ document.getElementById('mask').addEventListener('click', closeAll);
 if(window.location.hash==='#sync') showDrawer('syncDrawer');
 
 renderBrands(); renderModels();
+pullPrices();
 </script>
 
 </body>
