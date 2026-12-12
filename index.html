@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>源点回收 - 手机数码高价回收报价</title>
+<style>
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { height:100%; }
+body {
+  font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:#f4f5f7; color:#222; max-width:480px; margin:0 auto;
+  display:flex; flex-direction:column; height:100vh; position:relative;
+  box-shadow:0 0 30px rgba(0,0,0,.08);
+}
+button { font-family:inherit; }
+/* 顶部 */
+.header { background:#fff; padding:12px 14px 10px; color:#111; flex:0 0 auto; box-shadow:0 1px 0 #f0f0f0; }
+.hd-row { display:flex; align-items:center; }
+.hd-row .title { flex:1; text-align:center; font-size:17px; font-weight:800; letter-spacing:.5px; color:#111; }
+.hd-gear { width:30px; height:30px; border-radius:50%; background:#f4f5f7; display:flex; align-items:center; justify-content:center; }
+.hd-gear svg { width:17px; height:17px; fill:#444; }
+.search { display:flex; align-items:center; background:#f4f5f7; border-radius:20px; padding:9px 14px; margin-top:10px; }
+.search svg { width:16px; height:16px; fill:#9aa0a6; margin-right:8px; }
+.search input { border:none; outline:none; flex:1; font-size:14px; background:transparent; color:#222; }
+/* 分类 tab */
+.cat-tabs { display:flex; gap:8px; margin-top:10px; overflow-x:auto; }
+.cat-tabs::-webkit-scrollbar{ display:none; }
+.cat-tab { flex:0 0 auto; font-size:13px; padding:6px 14px; border-radius:15px; background:#f4f5f7; color:#555; white-space:nowrap; }
+.cat-tab.on { background:#111; color:#fff; font-weight:700; }
+/* 报价区 */
+.price-wrap { flex:1 1 auto; display:flex; min-height:0; background:#fff; border-radius:12px 12px 0 0; overflow:hidden; position:relative; }
+.brand-side { flex:0 0 78px; background:#f4f5f7; overflow-y:auto; }
+.brand-side::-webkit-scrollbar{ display:none; }
+.brand-item { padding:15px 6px; text-align:center; font-size:13px; color:#666; position:relative; }
+.brand-item.on { background:#fff; color:#ff4d2d; font-weight:700; }
+.brand-item.on::before { content:""; position:absolute; left:0; top:50%; transform:translateY(-50%); width:3px; height:18px; background:#ff4d2d; border-radius:2px; }
+.model-list { flex:1; overflow-y:auto; padding:0 20px 0 12px; }
+.model-list::-webkit-scrollbar{ display:none; }
+/* 字母索引条 */
+.alpha-bar { position:absolute; right:1px; top:46px; bottom:8px; width:17px; display:none; flex-direction:column; justify-content:center; align-items:center; z-index:6; }
+.alpha-bar span { font-size:10px; line-height:1.24; color:#b6bac0; font-weight:700; cursor:pointer; }
+.alpha-bar span.act { color:#ff4d2d; }
+.alpha-bar span:hover { color:#ff4d2d; }
+.group-title { font-size:15px; font-weight:800; color:#ff4d2d; padding:14px 2px 8px; }
+.model { display:flex; align-items:center; padding:12px 2px; border-bottom:1px solid #f0f0f0; }
+.m-img { flex:0 0 54px; height:54px; border-radius:12px; margin-right:12px; display:flex; align-items:center; justify-content:center; background:#f5f6f8; }
+.m-img svg { width:26px; height:26px; }
+.m-info { flex:1; min-width:0; }
+.m-name { font-size:15px; color:#222; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.m-spec { font-size:12px; color:#999; margin-top:3px; }
+.m-right { text-align:right; flex:0 0 auto; margin-left:8px; }
+.m-price { color:#ff4d2d; font-weight:800; font-size:15px; }
+.m-price .unit { font-size:11px; font-weight:400; }
+.m-price .lock { display:inline-block; font-size:11px; color:#ff4d2d; background:#fff1ef; border:1px dashed #f2b0aa; border-radius:10px; padding:2px 8px; font-weight:700; }
+/* VIP */
+.vip-state { background:#fff7f6; border:1px solid #ffe0dc; border-radius:10px; padding:12px; font-size:13px; color:#ff4d2d; line-height:1.7; margin:8px 0 10px; }
+.vip-state b { font-size:15px; display:block; margin-bottom:2px; }
+.mine-item .mi-v.vip-on { color:#ff4d2d; }
+.auth-btns { display:flex; gap:10px; }
+.auth-btns .save { flex:1; }
+.save.ghost { background:#fff; color:#ff4d2d; border:1.5px solid #f0b3ae; margin-top:10px; }
+.m-est { font-size:11px; color:#bbb; margin-top:2px; }
+.m-price .none { color:#c2c7cc; font-weight:700; font-size:14px; letter-spacing:1px; }
+.stepper button[disabled] { color:#dcdcdc; background:#fbfbfb; }
+.m-add { margin-top:6px; background:#ff4d2d; color:#fff; border:none; font-size:12px; font-weight:700; padding:4px 14px; border-radius:14px; }
+/* 底部导航 */
+.tabbar { flex:0 0 auto; display:flex; background:#fff; border-top:1px solid #eee; padding:6px 0 8px; }
+.tabbar .tab { flex:1; text-align:center; font-size:11px; color:#9aa0a6; }
+.tabbar .tab .ico { width:22px; height:22px; margin:0 auto 2px; fill:#c2c7cc; }
+.tabbar .tab.on { color:#111; font-weight:700; }
+.tabbar .tab.on .ico { fill:#111; }
+/* 页面切换 */
+.screen { flex:1 1 auto; display:flex; flex-direction:column; min-height:0; }
+.screen.hidden { display:none; }
+/* 首页入口 */
+.home-body { flex:1 1 auto; overflow-y:auto; padding:12px 12px 18px; background:#f5f6f8; }
+.home-body::-webkit-scrollbar{ display:none; }
+.banner { display:flex; align-items:center; gap:12px; background:linear-gradient(180deg,#fffaf8,#fff); border:1px solid #ffe3da; border-radius:14px; padding:13px; }
+.bn-left { flex:0 0 auto; background:#ff4d2d; border-radius:11px; padding:9px 12px; text-align:center; color:#fff; }
+.bn-left b { font-size:23px; font-weight:900; line-height:1; letter-spacing:-.5px; }
+.bn-left i { font-style:normal; font-size:12px; font-weight:800; margin-left:2px; }
+.bn-left span { display:block; font-size:10px; opacity:.9; margin-top:4px; letter-spacing:.5px; }
+.bn-right { flex:1; min-width:0; }
+.bn-t { font-size:14px; font-weight:800; color:#1a1c1f; }
+.bn-s { font-size:11px; color:#9aa0a6; margin-top:4px; }
+.bn-btn { display:inline-block; margin-top:9px; font-size:11px; font-weight:700; color:#ff4d2d; background:#fff1ec; border-radius:12px; padding:4px 12px; }
+.sec-head { display:flex; align-items:center; padding:16px 2px 10px; }
+.sec-head .t { font-size:15px; font-weight:800; color:#111; }
+.sec-head .t::after { content:"›"; margin-left:5px; color:#c4c8cc; font-weight:400; }
+.sec-head .more { margin-left:auto; font-size:11px; color:#9aa0a6; }
+.entry-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.entry { background:#fff; border:1px solid #f0f1f3; border-radius:14px; padding:12px; display:grid; grid-template-columns:46px 1fr; column-gap:10px; row-gap:2px; align-items:center; }
+.entry-ico { width:46px; height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center; grid-column:1; grid-row:1 / span 2; }
+.entry-ico svg { width:24px; height:24px; }
+.entry-name { grid-column:2; grid-row:1; font-size:14px; font-weight:700; color:#111; }
+.entry-sub { grid-column:2; grid-row:2; font-size:11px; color:#9aa0a6; }
+.entry-go { grid-column:1 / 3; justify-self:start; font-size:11px; font-weight:700; color:#ff4d2d; background:#fff1ec; border-radius:11px; padding:3px 11px; margin-top:9px; }
+.brand-grid { display:flex; flex-wrap:wrap; gap:9px; justify-content:center; }
+.b-tile { flex:0 0 calc((100% - 27px) / 4); background:#fff; border:1px solid #f0f1f3; border-radius:15px; padding:12px 4px 10px; display:flex; flex-direction:column; align-items:center; gap:8px; transition:transform .12s, box-shadow .12s; }
+.b-tile:active { transform:scale(.96); box-shadow:0 2px 10px rgba(0,0,0,.06); }
+.b-ico { width:50px; height:50px; border-radius:16px; display:flex; align-items:center; justify-content:center; }
+.b-ico svg { width:24px; height:24px; fill:#fff; }
+.b-name { font-size:12.5px; font-weight:700; color:#20242a; white-space:nowrap; letter-spacing:.2px; }
+.svc-row { display:flex; gap:9px; margin-top:10px; }
+.svc-cell { flex:1; background:#fff; border:1px solid #f0f1f3; border-radius:14px; padding:11px 6px; text-align:center; }
+.svc-cell b { display:block; font-size:12.5px; color:#20242a; }
+.svc-cell span { display:block; font-size:10.5px; color:#9aa0a6; margin-top:4px; }
+.home-note { font-size:11px; color:#a6abb1; line-height:1.7; padding:14px 4px 0; }
+.search .ph { color:#9aa0a6; font-size:14px; flex:1; }
+.hd-back { width:30px; height:30px; display:flex; align-items:center; justify-content:center; font-size:26px; line-height:1; color:#111; }
+/* 我的 */
+.mine-body { flex:1 1 auto; overflow-y:auto; padding:14px 12px 24px; }
+.mine-body::-webkit-scrollbar{ display:none; }
+.mine-card { background:#fff; border:1px solid #f0f1f3; border-radius:14px; padding:15px; display:flex; align-items:center; }
+.mine-ava { width:50px; height:50px; border-radius:50%; background:#fff1ec; display:flex; align-items:center; justify-content:center; margin-right:12px; flex:0 0 auto; }
+.mine-ava svg { width:26px; height:26px; fill:#ff4d2d; }
+.mine-name { font-size:16px; font-weight:700; color:#16181b; }
+.mine-phone { font-size:12px; color:#9aa0a6; margin-top:4px; }
+.mine-arr { font-size:20px; color:#c9cdd2; line-height:1; }
+.mine-stats { display:flex; background:#fff; border-radius:12px; padding:13px 0; margin-top:10px; box-shadow:0 1px 5px rgba(0,0,0,.06); }
+.mine-stat { flex:1; text-align:center; border-right:1px solid #f2f2f2; }
+.mine-stat:last-child { border-right:none; }
+.mine-stat b { display:block; font-size:17px; color:#ff4d2d; }
+.mine-stat span { font-size:11px; color:#999; margin-top:3px; display:block; }
+.mine-menu { background:#fff; border-radius:12px; margin-top:10px; overflow:hidden; box-shadow:0 1px 5px rgba(0,0,0,.06); }
+.mine-item { display:flex; align-items:center; padding:13px 14px; border-bottom:1px solid #f6f6f6; font-size:14px; }
+.mine-item:last-child { border-bottom:none; }
+.mi-ico { width:30px; height:30px; border-radius:9px; background:#fff1ef; display:flex; align-items:center; justify-content:center; margin-right:10px; flex:0 0 auto; }
+.mi-ico svg { width:16px; height:16px; fill:#ff4d2d; }
+.mi-t { flex:1; }
+.mi-v { font-size:12px; color:#bbb; margin-right:4px; }
+.mi-arr { color:#ccc; font-size:17px; line-height:1; }
+.od { padding:11px 0; border-bottom:1px solid #f5f5f5; }
+.od:last-child { border-bottom:none; }
+.od-top { display:flex; align-items:center; }
+.od-id { flex:1; font-size:12px; color:#999; }
+.od-time { font-size:11px; color:#bbb; }
+.od-mid { font-size:14px; margin-top:5px; }
+.od-bot { font-size:12px; color:#ff4d2d; font-weight:700; margin-top:4px; }
+.faq { font-size:13px; color:#555; line-height:1.75; }
+.faq b { display:block; margin-top:13px; color:#222; font-size:13.5px; }
+.faq b:first-child { margin-top:0; }
+.faq p { margin-top:3px; }
+.faq a.svc-tel { color:#ff4d2d; font-weight:700; text-decoration:none; }
+/* 遮罩与抽屉通用 */
+.mask { position:fixed; inset:0; background:rgba(0,0,0,.45); opacity:0; pointer-events:none; transition:.25s; z-index:20; }
+.mask.show { opacity:1; pointer-events:auto; }
+.drawer { position:fixed; left:50%; transform:translateX(-50%) translateY(100%); bottom:0; width:100%; max-width:480px; background:#fff; border-radius:16px 16px 0 0; z-index:30; transition:.28s; max-height:88vh; display:flex; flex-direction:column; }
+.drawer.show { transform:translateX(-50%) translateY(0); }
+.d-head { display:flex; align-items:center; justify-content:center; padding:16px; border-bottom:1px solid #f0f0f0; font-size:17px; font-weight:700; position:relative; }
+.d-head .close { position:absolute; right:16px; top:14px; color:#999; font-size:24px; line-height:1; }
+.d-body { flex:1; overflow-y:auto; padding:6px 16px 12px; }
+.empty { text-align:center; color:#bbb; padding:40px 0; font-size:13px; }
+/* 成色面板 */
+.g-links { display:flex; justify-content:space-between; align-items:center; padding:10px 0 4px; }
+.g-links span { color:#ff4d2d; font-size:13px; }
+.g-links .lb { background:#ff4d2d; color:#fff; padding:3px 9px; border-radius:4px 0 0 4px; margin-left:-16px; padding-left:16px; }
+.sec-title { display:flex; align-items:center; gap:8px; font-size:17px; font-weight:800; padding:10px 0 4px; }
+.sec-title::before { content:""; width:4px; height:17px; background:#ff4d2d; border-radius:2px; }
+.grade { padding:14px 0 12px; border-bottom:1px solid #f6f6f6; }
+.g-r1 { display:flex; align-items:center; }
+.g-name { flex:1; font-size:16px; color:#222; }
+.g-name .tip { display:inline-block; width:16px; height:16px; line-height:16px; text-align:center; border-radius:50%; background:#c9c9c9; color:#fff; font-size:11px; margin-left:5px; }
+.g-r2 { display:flex; align-items:center; margin-top:10px; }
+.g-price { flex:1; font-size:14px; color:#999; }
+.g-price b { color:#ff4d2d; font-size:16px; font-weight:800; }
+.stepper { display:flex; align-items:center; border:1px solid #eee; border-radius:8px; overflow:hidden; }
+.stepper button { width:38px; height:34px; border:none; background:#f7f7f8; color:#666; font-size:17px; }
+.stepper .num { width:52px; text-align:center; font-size:16px; }
+.d-foot { padding:12px 16px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid #f0f0f0; display:flex; align-items:center; gap:10px; }
+.f-close { font-size:15px; color:#666; }
+.f-add { flex:1; border:none; background:#ff4d2d; color:#fff; border-radius:24px; padding:12px 0; font-size:16px; font-weight:700; }
+/* 后台 */
+.a-bar { display:flex; gap:8px; padding:12px 0 4px; flex-wrap:wrap; }
+.a-btn { border:1px solid #ff4d2d; color:#ff4d2d; background:#fff; border-radius:16px; padding:6px 14px; font-size:13px; }
+.a-btn.solid { background:#ff4d2d; color:#fff; }
+.a-note { font-size:12px; color:#999; padding:4px 0 10px; line-height:1.6; }
+.a-brand { font-size:14px; font-weight:800; color:#ff4d2d; padding:14px 0 6px; border-bottom:1px solid #ffe3e0; }
+.a-model { padding:10px 0; border-bottom:1px solid #f4f4f4; }
+.a-mrow { display:flex; align-items:center; }
+.a-mname { flex:1; font-size:15px; }
+.a-del { border:none; background:#f5f5f5; color:#999; border-radius:14px; padding:4px 12px; font-size:12px; margin-left:6px; }
+.a-del.red { color:#ff4d2d; }
+.a-gline { display:flex; align-items:center; gap:8px; margin-top:8px; }
+.a-gname { flex:1.2; font-size:13px; color:#555; }
+.a-gin { width:82px; border:1px solid #eee; border-radius:6px; padding:5px 8px; font-size:13px; text-align:right; }
+.a-gdel { border:none; background:transparent; color:#bbb; font-size:18px; width:26px; }
+.a-add { border:none; background:#ffe9e6; color:#ff4d2d; border-radius:14px; padding:5px 12px; font-size:12px; margin-top:8px; }
+.a-form { background:#fafafa; border-radius:10px; padding:12px; margin:10px 0; }
+.a-form .fi { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.a-form label { font-size:13px; color:#666; width:60px; }
+.a-form input,.a-form select { flex:1; border:1px solid #e5e5e5; border-radius:6px; padding:7px 9px; font-size:13px; background:#fff; }
+.a-form .save { background:#ff4d2d; color:#fff; border:none; border-radius:18px; padding:8px 22px; font-size:14px; width:100%; margin-top:4px; }
+.toast { position:fixed; left:50%; top:45%; transform:translate(-50%,-50%); background:rgba(0,0,0,.8); color:#fff; padding:10px 22px; border-radius:22px; font-size:13px; z-index:60; opacity:0; transition:.3s; pointer-events:none; }
+.toast.show { opacity:1; }
+</style>
+</head>
+<body>
+
+
+<!-- 首页：报价入口 -->
+<div class="screen" id="homeScreen">
+  <div class="header">
+    <div class="hd-row">
+      <div style="width:30px"></div>
+      <div class="title">源点回收</div>
+      <div style="width:30px"></div>
+    </div>
+    <div class="search" onclick="openList(true)">
+      <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 10-.7.7l.27.28v.79l5 5 1.49-1.5-5-5zm-6 0A4.5 4.5 0 1114 9.5 4.5 4.5 0 019.5 14z"/></svg>
+      <span class="ph">搜索品牌 / 型号，快速查价</span>
+    </div>
+  </div>
+  <div class="home-body">
+    <div class="banner" onclick="openList()">
+      <div class="bn-left"><b>320</b><i>元</i><span>至高 / 台</span></div>
+      <div class="bn-right">
+        <div class="bn-t">废板 · 整机 全都收</div>
+        <div class="bn-s">碎屏 / 不开机 / 无主板 都按台结算</div>
+        <span class="bn-btn">查看回收价 ›</span>
+      </div>
+    </div>
+    <div class="sec-head"><span class="t">回收报价</span><span class="more">废板整机单价</span></div>
+    <div class="entry-grid">
+      <div class="entry" onclick="openCat('环保手机报价')">
+        <div class="entry-ico" style="background:#fff1ec">
+          <svg viewBox="0 0 24 24" style="fill:#ff4d2d"><path d="M17 1H7a2 2 0 00-2 2v18a2 2 0 002 2h10a2 2 0 002-2V3a2 2 0 00-2-2zm-5 20a1 1 0 110-2 1 1 0 010 2zm5-3H7V4h10v14z"/></svg>
+        </div>
+        <div class="entry-name">环保手机报价</div>
+        <div class="entry-sub">废板 · 整机回收价</div>
+        <span class="entry-go">进入报价 ›</span>
+      </div>
+      <div class="entry" onclick="openCat('数码相机报价')">
+        <div class="entry-ico" style="background:#eef4ff">
+          <svg viewBox="0 0 24 24" style="fill:#3b7bff"><path d="M20 5h-3.2l-1.8-2H9L7.2 5H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V7a2 2 0 00-2-2zm-8 13a5 5 0 110-10 5 5 0 010 10z"/></svg>
+        </div>
+        <div class="entry-name">数码相机报价</div>
+        <div class="entry-sub">相机回收估价</div>
+        <span class="entry-go">进入报价 ›</span>
+      </div>
+      <div class="entry" onclick="openCat('新机靓机报价')">
+        <div class="entry-ico" style="background:#fff6e6">
+          <svg viewBox="0 0 24 24" style="fill:#f59a0b"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>
+        </div>
+        <div class="entry-name">新机靓机报价</div>
+        <div class="entry-sub">准新机 · 靓机回收</div>
+        <span class="entry-go">进入报价 ›</span>
+      </div>
+      <div class="entry" onclick="openCat('笔记本报价')">
+        <div class="entry-ico" style="background:#eafaf1">
+          <svg viewBox="0 0 24 24" style="fill:#1fae6a"><path d="M20 5H4a2 2 0 00-2 2v9h20V7a2 2 0 00-2-2zM2 18h20v2H2z"/></svg>
+        </div>
+        <div class="entry-name">笔记本报价</div>
+        <div class="entry-sub">笔记本回收估价</div>
+        <span class="entry-go">进入报价 ›</span>
+      </div>
+    </div>
+    <div class="sec-head"><span class="t">按品牌查价</span><span class="more">点品牌直达机型</span></div>
+    <div class="brand-grid">
+      <div class="b-tile" onclick="openBrand('环保手机报价','vivo')">
+        <div class="b-ico" style="background:linear-gradient(145deg,#6b7cff,#3a45e6);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px rgba(65,85,255,.30)"><svg viewBox="0 0 24 24" style="fill:#fff"><path d="M17 1H7a2 2 0 00-2 2v18a2 2 0 002 2h10a2 2 0 002-2V3a2 2 0 00-2-2zm-5 20a1 1 0 110-2 1 1 0 010 2zm5-3H7V4h10v14z"/></svg></div>
+        <div class="b-name">vivo</div>
+      </div>
+      <div class="b-tile" onclick="openBrand('环保手机报价','OPPO')">
+        <div class="b-ico" style="background:linear-gradient(145deg,#2ecf8f,#009f5d);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px rgba(0,160,90,.28)"><svg viewBox="0 0 24 24" style="fill:#fff"><path d="M17 1H7a2 2 0 00-2 2v18a2 2 0 002 2h10a2 2 0 002-2V3a2 2 0 00-2-2zm-5 20a1 1 0 110-2 1 1 0 010 2zm5-3H7V4h10v14z"/></svg></div>
+        <div class="b-name">OPPO</div>
+      </div>
+      <div class="b-tile" onclick="openBrand('环保手机报价','小米')">
+        <div class="b-ico" style="background:linear-gradient(145deg,#ff9350,#ff5f00);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px rgba(255,105,0,.28)"><svg viewBox="0 0 24 24" style="fill:#fff"><path d="M17 1H7a2 2 0 00-2 2v18a2 2 0 002 2h10a2 2 0 002-2V3a2 2 0 00-2-2zm-5 20a1 1 0 110-2 1 1 0 010 2zm5-3H7V4h10v14z"/></svg></div>
+        <div class="b-name">小米</div>
+      </div>
+      <div class="b-tile" onclick="openBrand('环保手机报价','华为')">
+        <div class="b-ico" style="background:linear-gradient(145deg,#ff5c61,#cf1220);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px rgba(215,25,32,.26)"><svg viewBox="0 0 24 24" style="fill:#fff"><path d="M17 1H7a2 2 0 00-2 2v18a2 2 0 002 2h10a2 2 0 002-2V3a2 2 0 00-2-2zm-5 20a1 1 0 110-2 1 1 0 010 2zm5-3H7V4h10v14z"/></svg></div>
+        <div class="b-name">华为</div>
+      </div>
+      <div class="b-tile" onclick="openBrand('环保手机报价','荣耀')">
+        <div class="b-ico" style="background:linear-gradient(145deg,#4aa8ff,#0a6fe0);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px rgba(10,132,255,.28)"><svg viewBox="0 0 24 24" style="fill:#fff"><path d="M17 1H7a2 2 0 00-2 2v18a2 2 0 002 2h10a2 2 0 002-2V3a2 2 0 00-2-2zm-5 20a1 1 0 110-2 1 1 0 010 2zm5-3H7V4h10v14z"/></svg></div>
+        <div class="b-name">荣耀</div>
+      </div>
+      <div class="b-tile" onclick="openBrand('环保手机报价','iPhone')">
+        <div class="b-ico" style="background:linear-gradient(145deg,#828a94,#2b2f36);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px rgba(43,47,54,.26)"><svg viewBox="0 0 24 24" style="fill:#fff"><path d="M17 1H7a2 2 0 00-2 2v18a2 2 0 002 2h10a2 2 0 002-2V3a2 2 0 00-2-2zm-5 20a1 1 0 110-2 1 1 0 010 2zm5-3H7V4h10v14z"/></svg></div>
+        <div class="b-name">iPhone</div>
+      </div>
+      <div class="b-tile" onclick="openBrand('环保手机报价','三星')">
+        <div class="b-ico" style="background:linear-gradient(145deg,#4d64e2,#1428a0);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px rgba(20,40,160,.28)"><svg viewBox="0 0 24 24" style="fill:#fff"><path d="M17 1H7a2 2 0 00-2 2v18a2 2 0 002 2h10a2 2 0 002-2V3a2 2 0 00-2-2zm-5 20a1 1 0 110-2 1 1 0 010 2zm5-3H7V4h10v14z"/></svg></div>
+        <div class="b-name">三星</div>
+      </div>
+    </div>
+    <div class="svc-row">
+      <div class="svc-cell"><b>当面质检</b><span>成色当面确认</span></div>
+      <div class="svc-cell"><b>上门 / 到店</b><span>两种方式都行</span></div>
+      <div class="svc-cell"><b>当场结算</b><span>验机即付款</span></div>
+    </div>
+    <div class="home-note">四个品类都能查价；价格全部由后台「报价后台管理.html」维护，改完前台刷新即可。</div>
+  </div>
+</div>
+
+<!-- 报价列表 -->
+<div class="screen hidden" id="listScreen">
+  <div class="header">
+    <div class="hd-row">
+      <div class="hd-back" onclick="goHome()">‹</div>
+      <div class="title" id="listTitle">环保手机报价</div>
+      <div style="width:30px"></div>
+    </div>
+    <div class="search">
+      <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 10-.7.7l.27.28v.79l5 5 1.49-1.5-5-5zm-6 0A4.5 4.5 0 1114 9.5 4.5 4.5 0 019.5 14z"/></svg>
+      <input id="searchInput" placeholder="搜索品牌 / 型号，快速查价" oninput="renderModels()">
+    </div>
+    <div class="cat-tabs" id="catTabs">
+      <div class="cat-tab on" data-cat="环保手机报价" onclick="openCat('环保手机报价')">环保手机报价</div>
+      <div class="cat-tab" data-cat="数码相机报价" onclick="openCat('数码相机报价')">数码相机报价</div>
+      <div class="cat-tab" data-cat="新机靓机报价" onclick="openCat('新机靓机报价')">新机靓机报价</div>
+      <div class="cat-tab" data-cat="笔记本报价" onclick="openCat('笔记本报价')">笔记本报价</div>
+    </div>
+  </div>
+
+  <div class="price-wrap">
+    <div class="brand-side" id="brandSide"></div>
+    <div class="model-list" id="modelList"></div>
+    <div class="alpha-bar" id="alphaBar"></div>
+  </div>
+</div>
+
+<!-- 我的 -->
+<div class="screen hidden" id="mineScreen">
+  <div class="header">
+    <div class="hd-row">
+      <div style="width:30px"></div>
+      <div class="title">我的</div>
+      <div style="width:30px"></div>
+    </div>
+  </div>
+  <div class="mine-body">
+    <div class="mine-card" onclick="onAccountClick()">
+      <div class="mine-ava"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg></div>
+      <div style="flex:1;min-width:0">
+        <div class="mine-name" id="mineName">未设置昵称</div>
+        <div class="mine-phone" id="minePhone">点击设置昵称和手机号</div>
+      </div>
+      <span class="mine-arr">›</span>
+    </div>
+    <div class="mine-stats">
+      <div class="mine-stat"><b id="stOrders">0</b><span>回收单</span></div>
+      <div class="mine-stat"><b id="stPending">0</b><span>待取件</span></div>
+      <div class="mine-stat"><b id="stAmount">0</b><span>累计预估(元)</span></div>
+    </div>
+    <div class="mine-menu">
+      <div class="mine-item" onclick="openVip()">
+        <div class="mi-ico"><svg viewBox="0 0 24 24"><path d="M5 16L3 5l5.5 4L12 4l3.5 5L21 5l-2 11H5zm0 2h14v2H5z"/></svg></div>
+        <div class="mi-t">VIP 会员</div><span class="mi-v" id="miVipHint">—</span><span class="mi-arr">›</span>
+      </div>
+      <div class="mine-item" onclick="openOrders()">
+        <div class="mi-ico"><svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zm-9 14l-4-4 1.4-1.4L10 14.2l6.6-6.6L18 9l-8 8z"/></svg></div>
+        <div class="mi-t">我的回收单</div><span class="mi-v" id="miOrderHint">暂无</span><span class="mi-arr">›</span>
+      </div>
+      <div class="mine-item" onclick="openAddress()">
+        <div class="mi-ico"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 00-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 00-7-7zm0 9.5A2.5 2.5 0 1112 6.5a2.5 2.5 0 010 5z"/></svg></div>
+        <div class="mi-t">取件地址</div><span class="mi-v" id="miAddrHint">未填写</span><span class="mi-arr">›</span>
+      </div>
+      <div class="mine-item" onclick="contactService()">
+        <div class="mi-ico"><svg viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 00-2 2v18l4-4h14a2 2 0 002-2V4a2 2 0 00-2-2zm-3 12H7v-2h10v2zm0-4H7V8h10v2z"/></svg></div>
+        <div class="mi-t">联系客服</div><span class="mi-arr">›</span>
+      </div>
+      <div class="mine-item" onclick="openFaq()">
+        <div class="mi-ico"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 17h-2v-2h2v2zm1.9-7.3l-.9.9c-.7.7-1 1.2-1 2.4h-2v-.5c0-.9.4-1.7 1.1-2.4l1.2-1.2A2 2 0 0012 7a2 2 0 00-2 2H8a4 4 0 118 0c0 .8-.3 1.5-.8 2.1z"/></svg></div>
+        <div class="mi-t">常见问题</div><span class="mi-arr">›</span>
+      </div>
+      <div class="mine-item" onclick="openAbout()">
+        <div class="mi-ico"><svg viewBox="0 0 24 24"><path d="M11 7h2v2h-2V7zm0 4h2v6h-2v-6zm1-9a10 10 0 100 20 10 10 0 000-20z"/></svg></div>
+        <div class="mi-t">关于我们</div><span class="mi-arr">›</span>
+      </div>
+    </div>
+    <div class="home-note">昵称、地址与回收单都保存在本机浏览器，换设备不会同步。</div>
+  </div>
+</div>
+
+<div class="tabbar">
+  <div class="tab on" id="tabHome" onclick="goHome()"><svg class="ico" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>首页</div>
+  <div class="tab" id="tabOrder" onclick="openList()"><svg class="ico" viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4z"/></svg>去下单</div>
+  <div class="tab" id="tabMine" onclick="openMine()"><svg class="ico" viewBox="0 0 24 24"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z"/></svg>我的</div>
+  </div>
+
+<div class="mask" id="mask"></div>
+
+<!-- 成色面板 -->
+<div class="drawer" id="gradeDrawer">
+  <div class="d-head"><span id="gdTitle">机型</span><span class="close" onclick="closeAll()">&times;</span></div>
+  <div class="d-body">
+    <div class="g-links"><span class="lb">等级说明</span><span onclick="showToast('成色以当面质检结果为准')">查看历史价格 &gt;</span></div>
+    <div class="sec-title">输入数量</div>
+    <div id="gdList"></div>
+  </div>
+  <div class="d-foot">
+    <span class="f-close" onclick="closeAll()">关闭</span>
+    <button class="f-add" onclick="submitSelected()">提交回收单</button>
+  </div>
+</div>
+
+<!-- 报价同步（仅用于导入后台导出的报价表，改价请到后台文件） -->
+<div class="drawer" id="syncDrawer">
+  <div class="d-head"><span>同步最新报价</span><span class="close" onclick="closeAll()">&times;</span></div>
+  <div class="d-body">
+    <div class="a-note">本页面只负责展示报价，改价请使用配套的后台文件「报价后台管理.html」。<br><br>
+    同一台电脑同一个浏览器里改价，本页面刷新后会自动显示最新价格。<br>
+    如果是换电脑、换手机或发布到网站，请在后台点「导出报价表」拿到 JSON 文件，再在这里导入。</div>
+    <div class="a-bar">
+      <button class="a-btn solid" onclick="document.getElementById('syncFile').click()">选择后台导出的报价表</button>
+      <input type="file" id="syncFile" accept=".json,application/json" style="display:none" onchange="importSync(this)">
+    </div>
+    <div id="syncInfo" class="a-note"></div>
+  </div>
+</div>
+
+<!-- 我的：回收单 -->
+<div class="drawer" id="ordersDrawer">
+  <div class="d-head"><span>我的回收单</span><span class="close" onclick="closeAll()">&times;</span></div>
+  <div class="d-body" id="ordersBody"></div>
+</div>
+
+<!-- 我的：取件地址 -->
+<div class="drawer" id="addrDrawer">
+  <div class="d-head"><span>取件地址</span><span class="close" onclick="closeAll()">&times;</span></div>
+  <div class="d-body">
+    <div class="a-form">
+      <div class="fi"><label>联系人</label><input id="adName" placeholder="姓名"></div>
+      <div class="fi"><label>手机号</label><input id="adPhone" placeholder="11 位手机号"></div>
+      <div class="fi"><label>地址</label><input id="adAddr" placeholder="省市区 + 详细地址"></div>
+      <button class="save" onclick="saveAddress()">保存地址</button>
+    </div>
+  </div>
+</div>
+
+<!-- 我的：文字说明 -->
+<div class="drawer" id="textDrawer">
+  <div class="d-head"><span id="textTitle">说明</span><span class="close" onclick="closeAll()">&times;</span></div>
+  <div class="d-body" id="textBody"></div>
+</div>
+
+<!-- VIP 会员 -->
+<div class="drawer" id="vipDrawer">
+  <div class="d-head"><span>VIP 会员</span><span class="close" onclick="closeAll()">&times;</span></div>
+  <div class="d-body">
+    <div class="vip-state" id="vipState"></div>
+    <div id="vipActions"></div>
+    <div class="a-note">会员由商家在「报价后台管理」按账号编码开通；开通后刷新页面即可看到报价。</div>
+  </div>
+</div>
+
+<!-- 账号登录 / 注册 -->
+<div class="drawer" id="authDrawer">
+  <div class="d-head"><span>账号</span><span class="close" onclick="closeAll()">&times;</span></div>
+  <div class="d-body">
+    <div class="vip-state" id="authState"></div>
+    <div id="authForm">
+      <div class="a-form">
+        <div class="fi"><label>手机号</label><input id="authPhone" placeholder="11 位手机号"></div>
+        <div class="fi"><label>密码</label><input id="authPwd" type="password" placeholder="至少 4 位"></div>
+        <div class="fi"><label>昵称</label><input id="authName" placeholder="注册时填，可不填"></div>
+        <div class="auth-btns">
+          <button class="save" onclick="authRegister()">注册</button>
+          <button class="save ghost" style="margin-top:0" onclick="authLogin()">登录</button>
+        </div>
+      </div>
+    </div>
+    <button class="save ghost" id="authOut" style="display:none" onclick="authLogout()">退出登录</button>
+    <div class="a-note">账号只保存在本机浏览器，用于区分顾客和开通会员。</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var DEFAULT_DATA = {"环保手机报价":{"vivo":[{"name":"x fold5","spec":"缺镜头扣300 屏幕无刮花扣500","grades":[{"name":"废板-整机","price":220}]},{"name":"x fold3pro","spec":"要求小屏好，前盖好","grades":[{"name":"废板-整机","price":220}]},{"name":"x fold3","spec":"要求小屏好，前盖好","grades":[{"name":"废板-整机","price":220}]},{"name":"X Fold2","spec":"要求小屏好，前盖好","grades":[{"name":"废板-整机","price":220}]},{"name":"X Fold+","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":220}]},{"name":"X Fold","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":220}]},{"name":"X Note","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":170}]},{"name":"X Flip","spec":"要求小屏好，前盖好","grades":[{"name":"废板-整机","price":220}]},{"name":"x300s","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":320}]},{"name":"x300 Pro","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":320}]},{"name":"x300","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":320}]},{"name":"x200ultra","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":170}]},{"name":"x200pro","spec":"相机坏扣300","grades":[{"name":"废板-整机","price":170}]},{"name":"x200pro mini(直屏)","spec":"相机坏扣300","grades":[{"name":"废板-整机","price":170}]},{"name":"x200","spec":"相机坏扣300","grades":[{"name":"废板-整机","price":170}]},{"name":"X200s","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":170}]},{"name":"x100Ultra","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":170}]},{"name":"x100s","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":170}]},{"name":"X100pro","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":170}]},{"name":"x100","spec":"镜头坏、机身弯、摄像头坏扣300 屏幕无刮花扣500，相机坏扣300","grades":[{"name":"废板-整机","price":170}]},{"name":"X90 pro","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":260}]},{"name":"X90S","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":220}]},{"name":"X90","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":220}]},{"name":"X80 Pro","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":220}]},{"name":"X80","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":220}]},{"name":"x70pro+","spec":"【备注一】未拆标准件无进水，进水后摄像头进水、屏幕当屏坏","grades":[{"name":"废板-整机","price":200}]},{"name":"x70pro","spec":"详见备注一","grades":[{"name":"废板-整机","price":200}]},{"name":"x70","spec":"详见备注一","grades":[{"name":"废板-整机","price":130}]},{"name":"x70t","spec":"详见备注一","grades":[{"name":"废板-整机","price":130}]},{"name":"x60曲屏","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":130}]},{"name":"x60pro+","spec":"详见备注一","grades":[{"name":"废板-整机","price":130}]},{"name":"x60pro","spec":"详见备注一","grades":[{"name":"废板-整机","price":130}]},{"name":"x60t","spec":"详见备注一","grades":[{"name":"废板-整机","price":130}]},{"name":"x60","spec":"详见备注一","grades":[{"name":"废板-整机","price":130}]},{"name":"x50pro+","spec":"详见备注一","grades":[{"name":"废板-整机","price":170}]},{"name":"x50pro (8+256)","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":270}]},{"name":"x50pro (8+128)","spec":"详见备注一","grades":[{"name":"废板-整机","price":200}]},{"name":"x50","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":200}]},{"name":"x50 (8+256)","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":270}]},{"name":"X30pro (8+128)","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":180}]},{"name":"X30pro (8+256)","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":270}]},{"name":"X30 (8+128)","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":180}]},{"name":"x30 (8+256)","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":270}]},{"name":"X27pro","spec":"三星屏","grades":[{"name":"废板-整机","price":270}]},{"name":"x27(8+256)","spec":"要有3成高配","grades":[{"name":"废板-整机","price":270}]},{"name":"x27(8+128)","spec":"x27高配要有3成","grades":[{"name":"废板-整机","price":180}]},{"name":"X23","spec":"三星屏","grades":[{"name":"废板-整机","price":180}]},{"name":"X23a","spec":"三星屏","grades":[{"name":"废板-整机","price":180}]},{"name":"Y97","spec":"要求8成开机","grades":[{"name":"废板-整机","price":230}]},{"name":"Y97a","spec":"要求8成开机","grades":[{"name":"废板-整机","price":230}]},{"name":"Y93s(4+128)","spec":"详见备注二","grades":[{"name":"废板-整机","price":230}]},{"name":"Y93a(4+64)","spec":"详见备注二","grades":[{"name":"废板-整机","price":135}]},{"name":"Y93(3+64)","spec":"详见备注二","grades":[{"name":"废板-整机","price":135}]},{"name":"Y91","spec":"详见备注二","grades":[{"name":"废板-整机","price":82}]},{"name":"Y9s","spec":"三星屏","grades":[{"name":"废板-整机","price":200}]},{"name":"Y85a","spec":"详见备注二","grades":[{"name":"废板-整机","price":145}]},{"name":"Y85","spec":"详见备注二","grades":[{"name":"废板-整机","price":145}]},{"name":"Y83a","spec":"详见备注二","grades":[{"name":"废板-整机","price":175}]},{"name":"Y83","spec":"详见备注二","grades":[{"name":"废板-整机","price":175}]},{"name":"Y81s","spec":"详见备注二","grades":[{"name":"废板-整机","price":100}]},{"name":"Y81","spec":"详见备注二","grades":[{"name":"废板-整机","price":100}]},{"name":"Y79a","spec":"详见备注二","grades":[{"name":"废板-整机","price":170}]},{"name":"Y79","spec":"详见备注二","grades":[{"name":"废板-整机","price":170}]},{"name":"y78+","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":270}]},{"name":"y78t","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":195}]},{"name":"y78","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":270}]},{"name":"y77e","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":270}]},{"name":"y77","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":270}]},{"name":"Y76s","spec":"详见备注一","grades":[{"name":"废板-整机","price":270}]},{"name":"Y75a","spec":"详见备注二","grades":[{"name":"废板-整机","price":70}]},{"name":"y75s新款","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":200}]},{"name":"Y75s","spec":"详见备注二","grades":[{"name":"废板-整机","price":60}]},{"name":"Y75","spec":"详见备注二","grades":[{"name":"废板-整机","price":70}]},{"name":"Y73S (8+128)","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":200}]},{"name":"Y73T","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":195}]},{"name":"Y73","spec":"详见备注二","grades":[{"name":"废板-整机","price":55}]},{"name":"Y73S (8+256)","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":270}]},{"name":"Y72T","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":200}]},{"name":"Y71t","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":200}]},{"name":"Y71 (3+32)","spec":"详见备注二","grades":[{"name":"废板-整机","price":40}]},{"name":"Y71 (4+64)","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":135}]},{"name":"Y7s","spec":"三星屏, 不是c口","grades":[{"name":"废板-整机","price":230}]},{"name":"Y70t","spec":"【备注一】未拆标/无弯曲无进水 后盖坏等 进水, 拆标当屏坏","grades":[{"name":"废板-整机","price":200}]},{"name":"y70s","spec":"详见备注一","grades":[{"name":"废板-整机","price":200}]},{"name":"Y60","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":170}]},{"name":"Y6","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":170}]},{"name":"Y69","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":45}]},{"name":"Y67a","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":75}]},{"name":"Y67","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":75}]},{"name":"Y66ia","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":40}]},{"name":"Y66i","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":40}]},{"name":"y66L","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":40}]},{"name":"Y66","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":40}]},{"name":"y55t","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":97}]},{"name":"Y55a","spec":"环保回收 · 按成色计价","grades":[{"name":"废板-整机","price":18}]},{"name":"Y55S","spec":"详见备注一","grades":[{"name":"废板-整机","price":200}]}],"OPPO":[{"name":"Find X9 Ultra 5G","spec":"","grades":[{"name":"废板-整机","price":450}]},{"name":"Find X9s Pro","spec":"","grades":[{"name":"废板-整机","price":270}]},{"name":"Find X9 Pro","spec":"","grades":[{"name":"废板-整机","price":270}]},{"name":"Find X9","spec":"","grades":[{"name":"废板-整机","price":270}]},{"name":"Find X8 Ultra 卫星通信版 5G","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Find X8 Ultra","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Find X8s","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Find X8s+","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Find X8 Pro","spec":"相头坏扣350","grades":[{"name":"废板-整机","price":170}]},{"name":"Find X8","spec":"相头坏扣350","grades":[{"name":"废板-整机","price":170}]},{"name":"Find X7 Ultra","spec":"像头坏扣200","grades":[{"name":"废板-整机","price":170}]},{"name":"Find X7","spec":"像头坏扣200","grades":[{"name":"废板-整机","price":170}]},{"name":"Find X6 Pro","spec":"像头坏扣150","grades":[{"name":"废板-整机","price":170}]},{"name":"Find X6","spec":"像头坏扣150","grades":[{"name":"废板-整机","price":170}]},{"name":"Find X5 Pro","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Find X5","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Find X3 Pro 摄影师版","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Find X3 Pro","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Find X3","spec":"","grades":[{"name":"废板-整机","price":130}]},{"name":"Find X2 Pro","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"Find X2","spec":"","grades":[{"name":"废板-整机","price":130}]},{"name":"Find N3 Flip","spec":"要求小屏好，前盖好","grades":[{"name":"废板-整机","price":220}]},{"name":"Find N5","spec":"","grades":[{"name":"废板-整机","price":220}]},{"name":"Find N6","spec":"","grades":[{"name":"废板-整机","price":220}]},{"name":"Find N3","spec":"要求小屏好，前盖好","grades":[{"name":"废板-整机","price":220}]},{"name":"Find N2 Flip","spec":"要求小屏好，前盖好","grades":[{"name":"废板-整机","price":220}]},{"name":"Find N2","spec":"要求小屏好，前盖好","grades":[{"name":"废板-整机","price":220}]},{"name":"Find X 移动","spec":"无像头当废板","grades":[{"name":"废板-整机","price":100}]},{"name":"Find X","spec":"无像头当废板","grades":[{"name":"废板-整机","price":100}]},{"name":"Find N","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"F11","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"F9","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"F3","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"F1S","spec":"","grades":[{"name":"废板-整机","price":42}]},{"name":"Reno16 Pro 5G","spec":"","grades":[{"name":"废板-整机","price":220}]},{"name":"Reno16 5G","spec":"","grades":[{"name":"废板-整机","price":220}]},{"name":"Reno15","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Reno15C","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Reno14 Pro","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Reno14","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Reno13 Pro","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Reno13","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Reno12 Pro","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Reno12","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Reno11","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Reno11 Pro","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Reno10 Pro+","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Reno10 Pro","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Reno10","spec":"","grades":[{"name":"废板-整机","price":260}]},{"name":"Reno9 Pro+","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Reno9 Pro","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Reno9","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Reno8 Pro+","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Reno8 Pro","spec":"","grades":[{"name":"废板-整机","price":270}]},{"name":"Reno8","spec":"8.5成开机 正常比例","grades":[{"name":"废板-整机","price":200}]},{"name":"Reno7 Pro","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"Reno7 SE (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Reno7 SE (8+256)","spec":"","grades":[{"name":"废板-整机","price":270}]},{"name":"Reno7 (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Reno7 (8+256)","spec":"","grades":[{"name":"废板-整机","price":270}]},{"name":"Reno7 (12+256)","spec":"","grades":[{"name":"废板-整机","price":270}]},{"name":"Reno6 Pro+","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"Reno6 Pro","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"Reno6 (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Reno6 (12+256)","spec":"","grades":[{"name":"废板-整机","price":270}]},{"name":"Reno5 Pro+","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"Reno5 Pro","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"Reno5k (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Reno5k (12+256)","spec":"","grades":[{"name":"废板-整机","price":270}]},{"name":"Reno5 (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Reno5 (12+256)","spec":"","grades":[{"name":"废板-整机","price":270}]},{"name":"Reno4 Pro (12+256)","spec":"","grades":[{"name":"废板-整机","price":270}]},{"name":"Reno4 Pro (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Reno4 (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Reno4 (8+256)","spec":"","grades":[{"name":"废板-整机","price":270}]},{"name":"Reno4 SE (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Reno4 SE (8+256)","spec":"","grades":[{"name":"废板-整机","price":270}]},{"name":"Reno3 Pro (12+256)","spec":"","grades":[{"name":"废板-整机","price":270}]},{"name":"Reno3 Pro (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Reno3","spec":"","grades":[{"name":"废板-整机","price":110}]},{"name":"Reno3 元气","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Reno2z","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"Reno2","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"Reno Ace2","spec":"","grades":[{"name":"废板-整机","price":120}]},{"name":"Reno Ace","spec":"","grades":[{"name":"废板-整机","price":110}]},{"name":"Reno Z","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Reno (8+256)","spec":"","grades":[{"name":"废板-整机","price":270}]},{"name":"Reno (6+256)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Reno (6+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Reno 十倍变焦","spec":"","grades":[{"name":"废板-整机","price":70}]},{"name":"R17 全网高配","spec":"三星屏","grades":[{"name":"废板-整机","price":180}]},{"name":"R17 移动低配","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"R17 Pro 移动","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"R17 Pro","spec":"三星屏","grades":[{"name":"废板-整机","price":180}]},{"name":"R15 移动","spec":"","grades":[{"name":"废板-整机","price":230}]},{"name":"R15 梦境移动","spec":"","grades":[{"name":"废板-整机","price":220}]},{"name":"R15 梦境","spec":"","grades":[{"name":"废板-整机","price":220}]},{"name":"R15","spec":"三星屏","grades":[{"name":"废板-整机","price":230}]},{"name":"R15x 移动","spec":"","grades":[{"name":"废板-整机","price":220}]},{"name":"R15x","spec":"三星屏","grades":[{"name":"废板-整机","price":220}]},{"name":"R11s Plus","spec":"","grades":[{"name":"废板-整机","price":135}]},{"name":"R11s Plus t","spec":"","grades":[{"name":"废板-整机","price":135}]},{"name":"R11 Plus k","spec":"","grades":[{"name":"废板-整机","price":135}]},{"name":"R11 Plus kt","spec":"","grades":[{"name":"废板-整机","price":135}]},{"name":"R11 Plus t","spec":"","grades":[{"name":"废板-整机","price":135}]},{"name":"R11 Plus","spec":"三星屏","grades":[{"name":"废板-整机","price":135}]},{"name":"R11st","spec":"","grades":[{"name":"废板-整机","price":195}]},{"name":"R11s","spec":"三星屏","grades":[{"name":"废板-整机","price":195}]},{"name":"R11t","spec":"","grades":[{"name":"废板-整机","price":195}]},{"name":"R11","spec":"三星屏","grades":[{"name":"废板-整机","price":195}]},{"name":"R9sk 移动","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"R9s Plus","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"R9 Plus a","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"R9 Plus","spec":"三星屏","grades":[{"name":"废板-整机","price":50}]},{"name":"R9s 移动","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"R9s","spec":"三星屏","grades":[{"name":"废板-整机","price":170}]},{"name":"R9","spec":"三星屏","grades":[{"name":"废板-整机","price":170}]},{"name":"R9m","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"R9tm","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"R9sk","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"R9km","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"R8107","spec":"","grades":[{"name":"废板-整机","price":17}]},{"name":"R7s Plus","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"R7","spec":"三星屏","grades":[{"name":"废板-整机","price":25}]},{"name":"R7s","spec":"三星屏","grades":[{"name":"废板-整机","price":63}]},{"name":"R7sm","spec":"","grades":[{"name":"废板-整机","price":63}]},{"name":"R7 Plus m","spec":"","grades":[{"name":"废板-整机","price":63}]},{"name":"R7 Plus","spec":"三星屏","grades":[{"name":"废板-整机","price":25}]},{"name":"A97","spec":"","grades":[{"name":"废板-整机","price":270}]},{"name":"A96","spec":"没有屏幕扣10元","grades":[{"name":"废板-整机","price":270}]},{"name":"A95","spec":"","grades":[{"name":"废板-整机","price":270}]},{"name":"A93S","spec":"","grades":[{"name":"废板-整机","price":270}]},{"name":"A93","spec":"","grades":[{"name":"废板-整机","price":270}]},{"name":"A92s","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"A91","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"A83 (3+32)","spec":"","grades":[{"name":"废板-整机","price":65}]},{"name":"A83 (4+64)","spec":"","grades":[{"name":"废板-整机","price":135}]},{"name":"A79k 移动","spec":"","grades":[{"name":"废板-整机","price":175}]},{"name":"A79 移动","spec":"","grades":[{"name":"废板-整机","price":175}]},{"name":"A79","spec":"三星屏","grades":[{"name":"废板-整机","price":175}]},{"name":"A77 (4+64)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"A77 (3+32)","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"A73 (4+64)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"A73 (3+32)","spec":"","grades":[{"name":"废板-整机","price":70}]},{"name":"A6","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"A6s","spec":"","grades":[{"name":"废板-整机","price":220}]},{"name":"A6c","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"A6i+","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"A6s Pro","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"A72","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"A6 Max","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"A6v","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"A6k","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"A5x","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"A5 5G","spec":"","grades":[{"name":"废板-整机","price":130}]},{"name":"A5 活力","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"A59s","spec":"","grades":[{"name":"废板-整机","price":75}]},{"name":"A59m","spec":"","grades":[{"name":"废板-整机","price":75}]},{"name":"A59","spec":"","grades":[{"name":"废板-整机","price":75}]},{"name":"A58x","spec":"","grades":[{"name":"废板-整机","price":120}]},{"name":"A58","spec":"","grades":[{"name":"废板-整机","price":120}]},{"name":"A57F","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"A57 新款","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"A57","spec":"","grades":[{"name":"废板-整机","price":40}]},{"name":"A56","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"A56s","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"A55s","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"A55","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"A54s(外单)","spec":"","grades":[{"name":"废板-整机","price":75}]},{"name":"A53 新款","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"A52","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"A37m","spec":"","grades":[{"name":"废板-整机","price":25}]},{"name":"A37","spec":"","grades":[{"name":"废板-整机","price":25}]},{"name":"A37F","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"A36 (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"A36 (8+256)","spec":"","grades":[{"name":"废板-整机","price":270}]},{"name":"A35","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"A33m","spec":"","grades":[{"name":"废板-整机","price":17}]},{"name":"A33","spec":"","grades":[{"name":"废板-整机","price":17}]},{"name":"A32","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"A30","spec":"","grades":[{"name":"废板-整机","price":8}]},{"name":"A17","spec":"","grades":[{"name":"废板-整机","price":87}]},{"name":"A11 (4+128)","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"A11 (6+256)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"A11 (4+64)","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"A11x","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"A11s","spec":"","grades":[{"name":"废板-整机","price":105}]},{"name":"A9x","spec":"","grades":[{"name":"废板-整机","price":230}]},{"name":"A9","spec":"","grades":[{"name":"废板-整机","price":230}]},{"name":"A9 2020","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"A8","spec":"","grades":[{"name":"废板-整机","price":220}]},{"name":"A7x","spec":"","grades":[{"name":"废板-整机","price":220}]},{"name":"A7x 移动","spec":"","grades":[{"name":"废板-整机","price":220}]},{"name":"A7 移动","spec":"","grades":[{"name":"废板-整机","price":145}]},{"name":"A7","spec":"","grades":[{"name":"废板-整机","price":145}]},{"name":"A5S","spec":"","grades":[{"name":"废板-整机","price":45}]},{"name":"A5 Pro","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"A5 高配","spec":"","grades":[{"name":"废板-整机","price":120}]},{"name":"A5 低配","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"A5 2020","spec":"","grades":[{"name":"废板-整机","price":65}]},{"name":"A3i","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"A3i Plus","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"A3 Pro","spec":"","grades":[{"name":"废板-整机","price":100}]}],"小米":[{"name":"MIX FOLD 折叠屏 (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"MIX FOLD 折叠屏 (12+512)","spec":"","grades":[{"name":"废板-整机","price":280}]},{"name":"MIX FOLD 折叠屏 (16+512)","spec":"","grades":[{"name":"废板-整机","price":430}]},{"name":"小米17T Pro 5G (12+256)","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"小米17T Pro 5G (12+512)","spec":"","grades":[{"name":"废板-整机","price":230}]},{"name":"小米17T Pro 5G (16+512)","spec":"","grades":[{"name":"废板-整机","price":400}]},{"name":"小米17T 5G (12+256)","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"小米17T 5G (12+512)","spec":"","grades":[{"name":"废板-整机","price":230}]},{"name":"小米17 Ultra 徕卡版 (16+512)","spec":"","grades":[{"name":"废板-整机","price":400}]},{"name":"小米17 Ultra 徕卡版 (16+1TB)","spec":"","grades":[{"name":"废板-整机","price":475}]},{"name":"小米17 Ultra (12+512)","spec":"","grades":[{"name":"废板-整机","price":230}]},{"name":"小米17 Ultra (16+512)","spec":"","grades":[{"name":"废板-整机","price":400}]},{"name":"小米17 Ultra (16+1TB)","spec":"","grades":[{"name":"废板-整机","price":475}]},{"name":"小米17promax (12+512)","spec":"","grades":[{"name":"废板-整机","price":230}]},{"name":"小米17promax (16+512)","spec":"","grades":[{"name":"废板-整机","price":400}]},{"name":"小米17promax (16+1TB)","spec":"","grades":[{"name":"废板-整机","price":475}]},{"name":"小米17max (12+256)","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"小米17max (12+512)","spec":"","grades":[{"name":"废板-整机","price":230}]},{"name":"小米17max (16+256)","spec":"","grades":[{"name":"废板-整机","price":360}]},{"name":"小米17max (16+512)","spec":"","grades":[{"name":"废板-整机","price":400}]},{"name":"小米17pro (12+256)","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"小米17pro (12+512)","spec":"","grades":[{"name":"废板-整机","price":230}]},{"name":"小米17pro (16+256)","spec":"","grades":[{"name":"废板-整机","price":360}]},{"name":"小米17pro (16+512)","spec":"","grades":[{"name":"废板-整机","price":400}]},{"name":"小米17","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"小米15ultra (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米15ultra (16+512)","spec":"","grades":[{"name":"废板-整机","price":430}]},{"name":"小米15ultra (16+1TB)","spec":"","grades":[{"name":"废板-整机","price":475}]},{"name":"小米15pro (12+256)","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"小米15pro (16+512)","spec":"","grades":[{"name":"废板-整机","price":400}]},{"name":"小米15pro (16+1TB)","spec":"","grades":[{"name":"废板-整机","price":475}]},{"name":"小米15 (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米15 (12+512)","spec":"","grades":[{"name":"废板-整机","price":280}]},{"name":"小米15 (16+512)","spec":"","grades":[{"name":"废板-整机","price":430}]},{"name":"小米15 (16+1TB)","spec":"","grades":[{"name":"废板-整机","price":475}]},{"name":"小米14ultra (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米14ultra (16+512)","spec":"","grades":[{"name":"废板-整机","price":430}]},{"name":"小米14ultra (16+1TB)","spec":"","grades":[{"name":"废板-整机","price":475}]},{"name":"小米14Pro (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米14Pro (16+512)","spec":"","grades":[{"name":"废板-整机","price":430}]},{"name":"小米14Pro (16+1TB)","spec":"","grades":[{"name":"废板-整机","price":475}]},{"name":"小米14 (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"小米14 (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米14 (16+512)","spec":"","grades":[{"name":"废板-整机","price":430}]},{"name":"小米14 (16+1TB)","spec":"","grades":[{"name":"废板-整机","price":475}]},{"name":"小米13ultra (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米13ultra (12+512)","spec":"","grades":[{"name":"废板-整机","price":280}]},{"name":"小米13ultra (16+512)","spec":"","grades":[{"name":"废板-整机","price":430}]},{"name":"小米13ultra (16+1TB)","spec":"","grades":[{"name":"废板-整机","price":475}]},{"name":"小米13 Pro (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"小米13 Pro (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"小米13 Pro (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米13 Pro (12+512)","spec":"","grades":[{"name":"废板-整机","price":280}]},{"name":"小米13 (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"小米13 (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"小米13 (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米13 (12+512)","spec":"","grades":[{"name":"废板-整机","price":280}]},{"name":"小米12Pro (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"小米12Pro (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"小米12Pro (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米12S Ultra (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"小米12S Ultra (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米12S Ultra (12+512)","spec":"","grades":[{"name":"废板-整机","price":280}]},{"name":"小米12S (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"小米12S (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"小米12S (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米12S (12+512)","spec":"","grades":[{"name":"废板-整机","price":280}]},{"name":"小米12 (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"小米12 (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"小米12 (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米11 Ultra","spec":"","grades":[{"name":"废板-整机","price":220}]},{"name":"小米11 Pro (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"小米11 Pro (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"小米11 Pro (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米11青春版","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"小米11 5G (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"小米11 5G (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"小米11 5G (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米10 至尊版 5G (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"小米10 至尊版 5G (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"小米10 至尊版 5G (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米10 至尊版 5G (16+512)","spec":"","grades":[{"name":"废板-整机","price":350}]},{"name":"小米10Pro 5G (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"小米10Pro 5G (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米10Pro 5G (12+512)","spec":"","grades":[{"name":"废板-整机","price":280}]},{"name":"小米10青春 (6+64)","spec":"","grades":[{"name":"废板-整机","price":120}]},{"name":"小米10青春 (6+128)","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"小米10青春 (8+128)","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"小米10青春 (8+256)","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"小米10s (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"小米10s (8+256)","spec":"","grades":[{"name":"废板-整机","price":195}]},{"name":"小米10s (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米10 (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"小米10 (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"小米10 (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米9 Pro 5G","spec":"","grades":[{"name":"废板-整机","price":115}]},{"name":"小米9","spec":"","grades":[{"name":"废板-整机","price":115}]},{"name":"小米9se/128g","spec":"","grades":[{"name":"废板-整机","price":130}]},{"name":"小米9se/64G","spec":"","grades":[{"name":"废板-整机","price":130}]},{"name":"小米9透明版","spec":"","grades":[{"name":"废板-整机","price":115}]},{"name":"小米Cc9 Pro","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"小米Cc9美图定制","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"小米Cc9","spec":"","grades":[{"name":"废板-整机","price":125}]},{"name":"小米Cc9e","spec":"","grades":[{"name":"废板-整机","price":115}]},{"name":"小米8探索版","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"小米8青春版","spec":"","grades":[{"name":"废板-整机","price":145}]},{"name":"小米8se","spec":"","grades":[{"name":"废板-整机","price":115}]},{"name":"小米8se/64G","spec":"","grades":[{"name":"废板-整机","price":115}]},{"name":"小米8","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"小米6x","spec":"","grades":[{"name":"废板-整机","price":110}]},{"name":"小米6","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"小米5sp","spec":"","grades":[{"name":"废板-整机","price":55}]},{"name":"小米5s","spec":"","grades":[{"name":"废板-整机","price":48}]},{"name":"小米5c","spec":"","grades":[{"name":"废板-整机","price":35}]},{"name":"小米5x","spec":"","grades":[{"name":"废板-整机","price":120}]},{"name":"小米5","spec":"","grades":[{"name":"废板-整机","price":38}]},{"name":"小米4c 32G","spec":"","grades":[{"name":"废板-整机","price":18}]},{"name":"小米4c 16G","spec":"","grades":[{"name":"废板-整机","price":18}]},{"name":"小米4s","spec":"","grades":[{"name":"废板-整机","price":33}]},{"name":"小米4","spec":"","grades":[{"name":"废板-整机","price":18}]},{"name":"小米3","spec":"","grades":[{"name":"废板-整机","price":22}]},{"name":"小米2s","spec":"","grades":[{"name":"废板-整机","price":16}]},{"name":"小米2a","spec":"","grades":[{"name":"废板-整机","price":11}]},{"name":"小米2","spec":"","grades":[{"name":"废板-整机","price":16}]},{"name":"小米1","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"小米Play","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"小米poco x4pro","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"小米poco c3","spec":"","grades":[{"name":"废板-整机","price":30}]},{"name":"小米Civi5pro (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米Civi5pro (12+512)","spec":"","grades":[{"name":"废板-整机","price":230}]},{"name":"小米Civi5pro (16+512)","spec":"","grades":[{"name":"废板-整机","price":400}]},{"name":"小米CIVI 4pro (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米CIVI 4pro (12+512)","spec":"","grades":[{"name":"废板-整机","price":230}]},{"name":"小米CIVI 4pro (16+512)","spec":"","grades":[{"name":"废板-整机","price":400}]},{"name":"小米CIVI 3 (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"小米CIVI 3 (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米CIVI 3 (12+512)","spec":"","grades":[{"name":"废板-整机","price":280}]},{"name":"小米CIVI 3 (16+1TB)","spec":"","grades":[{"name":"废板-整机","price":475}]},{"name":"小米CIVI 2","spec":"","grades":[{"name":"废板-整机","price":220}]},{"name":"小米CIVI","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米MIX Fold 4代","spec":"","grades":[{"name":"废板-整机","price":270}]},{"name":"小米MIX Flip","spec":"","grades":[{"name":"废板-整机","price":270}]},{"name":"小米MIX Fold 3","spec":"","grades":[{"name":"废板-整机","price":270}]},{"name":"小米MIX Fold 2 (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米MIX Fold 2 (12+512)","spec":"","grades":[{"name":"废板-整机","price":280}]},{"name":"小米MIX Fold 2 (12+1TB)","spec":"","grades":[{"name":"废板-整机","price":320}]},{"name":"小米MIX 4","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米MIX 3","spec":"","grades":[{"name":"废板-整机","price":92}]},{"name":"小米MIX 2s","spec":"","grades":[{"name":"废板-整机","price":70}]},{"name":"小米MIX 2","spec":"","grades":[{"name":"废板-整机","price":65}]},{"name":"小米MIX 1","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"小米Max3","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"小米Max2","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"小米Max1","spec":"","grades":[{"name":"废板-整机","price":33}]},{"name":"小米Note3","spec":"","grades":[{"name":"废板-整机","price":115}]},{"name":"小米Note2","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"小米Note金色边框","spec":"","grades":[{"name":"废板-整机","price":40}]},{"name":"小米Note白色边框","spec":"","grades":[{"name":"废板-整机","price":18}]},{"name":"小米黑鲨5 (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"小米黑鲨5 (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"小米黑鲨5 (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米黑鲨4Pro (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"小米黑鲨4Pro (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米黑鲨4 (6+128)","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"小米黑鲨4 (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"小米黑鲨4 (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"小米黑鲨4 (12+128)","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"小米黑鲨4 (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米黑鲨3s 5G (12+128)","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"小米黑鲨3s 5G (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米黑鲨3Pro (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米黑鲨3 (8+128)","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"小米黑鲨3 (12+128)","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"小米黑鲨3 (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米黑鲨2Pro","spec":"","grades":[{"name":"废板-整机","price":92}]},{"name":"小米黑鲨2/128g","spec":"","grades":[{"name":"废板-整机","price":92}]},{"name":"小米黑鲨2/256g","spec":"","grades":[{"name":"废板-整机","price":92}]},{"name":"小米航天版","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"小米黑鲨Hello","spec":"","grades":[{"name":"废板-整机","price":70}]},{"name":"小米黑鲨","spec":"","grades":[{"name":"废板-整机","price":70}]},{"name":"红米K90 (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"红米K90 (12+512)","spec":"","grades":[{"name":"废板-整机","price":230}]},{"name":"红米K90 (16+256)","spec":"","grades":[{"name":"废板-整机","price":360}]},{"name":"红米K90 (16+512)","spec":"","grades":[{"name":"废板-整机","price":400}]},{"name":"红米K90 (16+1TB)","spec":"","grades":[{"name":"废板-整机","price":475}]},{"name":"红米K80至尊 (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"红米K80至尊 (12+512)","spec":"","grades":[{"name":"废板-整机","price":230}]},{"name":"红米K80至尊 (16+256)","spec":"","grades":[{"name":"废板-整机","price":360}]},{"name":"红米K80至尊 (16+512)","spec":"","grades":[{"name":"废板-整机","price":400}]},{"name":"红米K80至尊 (16+1TB)","spec":"","grades":[{"name":"废板-整机","price":475}]},{"name":"红米K80PRO (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"红米K80PRO (12+512)","spec":"","grades":[{"name":"废板-整机","price":280}]},{"name":"红米K80PRO (16+512)","spec":"","grades":[{"name":"废板-整机","price":430}]},{"name":"红米K80PRO (16+1TB)","spec":"","grades":[{"name":"废板-整机","price":475}]},{"name":"红米K80 (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"红米K80 (12+512)","spec":"","grades":[{"name":"废板-整机","price":230}]},{"name":"红米K80 (16+256)","spec":"","grades":[{"name":"废板-整机","price":360}]},{"name":"红米K80 (16+512)","spec":"","grades":[{"name":"废板-整机","price":400}]},{"name":"红米K80 (16+1TB)","spec":"","grades":[{"name":"废板-整机","price":475}]},{"name":"红米K70至尊 (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"红米K70至尊 (12+512)","spec":"","grades":[{"name":"废板-整机","price":280}]},{"name":"红米K70至尊 (16+512)","spec":"","grades":[{"name":"废板-整机","price":430}]},{"name":"红米K70至尊 (16+1TB)","spec":"","grades":[{"name":"废板-整机","price":475}]},{"name":"红米K70至尊 (24+1TB)","spec":"","grades":[{"name":"废板-整机","price":500}]},{"name":"红米K70Pro (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"红米K70Pro (16+256)","spec":"","grades":[{"name":"废板-整机","price":360}]},{"name":"红米K70Pro (12+512)","spec":"","grades":[{"name":"废板-整机","price":280}]},{"name":"红米K70Pro (16+512)","spec":"","grades":[{"name":"废板-整机","price":430}]},{"name":"红米K70Pro (24+1TB)","spec":"","grades":[{"name":"废板-整机","price":500}]},{"name":"红米K70 (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"红米K70 (16+256)","spec":"","grades":[{"name":"废板-整机","price":360}]},{"name":"红米K70 (12+512)","spec":"","grades":[{"name":"废板-整机","price":280}]},{"name":"红米K70 (16+512)","spec":"","grades":[{"name":"废板-整机","price":430}]},{"name":"红米K70 (16+1TB)","spec":"","grades":[{"name":"废板-整机","price":475}]},{"name":"红米K70E (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"红米K70E (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"红米K70E (12+512)","spec":"","grades":[{"name":"废板-整机","price":280}]},{"name":"红米K70E (16+1TB)","spec":"","grades":[{"name":"废板-整机","price":475}]},{"name":"红米K60至尊 (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"红米K60至尊 (16+256)","spec":"","grades":[{"name":"废板-整机","price":360}]},{"name":"红米K60至尊 (16+512)","spec":"","grades":[{"name":"废板-整机","price":430}]},{"name":"红米K60至尊 (16+1TB)","spec":"","grades":[{"name":"废板-整机","price":475}]},{"name":"红米K60至尊 (24+1TB)","spec":"","grades":[{"name":"废板-整机","price":500}]},{"name":"红米K60PRO (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"红米K60PRO (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"红米K60PRO (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"红米K60PRO (12+512)","spec":"","grades":[{"name":"废板-整机","price":280}]},{"name":"红米K60PRO (16+512)","spec":"","grades":[{"name":"废板-整机","price":430}]},{"name":"红米K60E (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"红米K60E (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"红米K60E (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"红米K60E (12+512)","spec":"","grades":[{"name":"废板-整机","price":280}]},{"name":"红米K60 (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"红米K60 (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"红米K60 (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"红米K60 (16+256)","spec":"","grades":[{"name":"废板-整机","price":360}]},{"name":"红米K60 (12+512)","spec":"","grades":[{"name":"废板-整机","price":280}]},{"name":"红米K60 (16+512)","spec":"","grades":[{"name":"废板-整机","price":430}]},{"name":"红米K60 (16+1TB)","spec":"","grades":[{"name":"废板-整机","price":475}]},{"name":"红米K50电竞版 (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"红米K50电竞版 (12+128)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"红米K50电竞版 (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"红米K50至尊 (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"红米K50至尊 (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"红米K50至尊 (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"红米K50至尊 (12+512)","spec":"","grades":[{"name":"废板-整机","price":280}]},{"name":"红米K50 Pro (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"红米K50 Pro (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"红米K50 Pro (12+512)","spec":"","grades":[{"name":"废板-整机","price":280}]},{"name":"红米K50 (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"红米K50 (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"红米K50 (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"红米K50 (12+512)","spec":"","grades":[{"name":"废板-整机","price":280}]},{"name":"红米K40游戏增强版 (6+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"红米K40游戏增强版 (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"红米K40游戏增强版 (8+256)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"红米K40游戏增强版 (12+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"红米K40游戏增强版 (12+256)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"红米K40 Pro+ (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"红米K40 Pro (6+128)","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"红米K40 Pro (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"红米K40 Pro (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"红米K40S","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"红米K40 (6+128)","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"红米K40 (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"红米K40 (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"红米K40 (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"红米K30至尊版","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"红米K30 Pro 5G变焦版 (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"红米K30 Pro 5G变焦版 (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"红米K30 Pro 5G变焦版 (12+512)","spec":"","grades":[{"name":"废板-整机","price":280}]},{"name":"红米K30 Pro (6+128)","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"红米K30 Pro (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"红米K30 Pro (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"红米K30 Pro (12+128)","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"红米K30S (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"红米K30S (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"红米K30 5G","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"红米K30 4G","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"红米K20pro","spec":"","grades":[{"name":"废板-整机","price":92}]},{"name":"红米K20","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"红米note15 R","spec":"","grades":[{"name":"废板-整机","price":130}]},{"name":"红米note15Pro+","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"红米note15 R pro 5G","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"红米note15 pro","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"红米note15","spec":"","grades":[{"name":"废板-整机","price":130}]},{"name":"红米Note14pro+","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"红米Note14pro","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"红米Note14","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"红米Note13pro+","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"红米Note13 pro","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"红米note13c 5G","spec":"","grades":[{"name":"废板-整机","price":130}]},{"name":"红米note13R","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"红米Note13","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"红米Note12 Turbo (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"红米Note12 Turbo (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"红米Note12 Turbo (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"红米Note12 Turbo (16+256)","spec":"","grades":[{"name":"废板-整机","price":360}]},{"name":"红米Note12 Turbo (12+512)","spec":"","grades":[{"name":"废板-整机","price":280}]},{"name":"红米Note12 Turbo (16+1TB)","spec":"","grades":[{"name":"废板-整机","price":475}]},{"name":"红米note12Tpro (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"红米note12Tpro (8+256)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"红米note12Tpro (12+256)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"红米note12Tpro (12+512)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"红米note12R","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"红米Note12 pro极速版","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"红米Note12 5G","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"红米Note12 pro","spec":"","grades":[{"name":"废板-整机","price":230}]},{"name":"红米Note11 pro","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"红米Note11 se","spec":"","grades":[{"name":"废板-整机","price":205}]},{"name":"红米Note11R","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"红米Note11EPro","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"红米Note11E","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"红米Note11T pro (6+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"红米Note11T pro (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"红米Note11T pro (8+256)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"红米Note11T pro (8+512)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"红米Note11 5G","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"红米Note11 4G","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"红米Note10 Pro 5G","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"红米Note10 5G","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"红米Note9pro","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"红米Note9 5G","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"红米Note9 4G","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"红米Note8 Pro","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"红米Note8/64G","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"红米Note7pro","spec":"","grades":[{"name":"废板-整机","price":130}]},{"name":"红米Note7","spec":"","grades":[{"name":"废板-整机","price":130}]},{"name":"红米Note5a有指纹","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"红米Note5a无指纹","spec":"","grades":[{"name":"废板-整机","price":30}]},{"name":"红米Note5","spec":"","grades":[{"name":"废板-整机","price":120}]},{"name":"红米Note4x黑板","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"红米Note4x绿板","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"红米Note4","spec":"","grades":[{"name":"废板-整机","price":55}]},{"name":"红米Note3","spec":"","grades":[{"name":"废板-整机","price":25}]},{"name":"红米Note2","spec":"","grades":[{"name":"废板-整机","price":16}]},{"name":"红米Note1双卡","spec":"","grades":[{"name":"废板-整机","price":11}]},{"name":"红米Note1单卡","spec":"","grades":[{"name":"废板-整机","price":16}]},{"name":"红米Note1黑板","spec":"","grades":[{"name":"废板-整机","price":16}]},{"name":"红米Turbo5 (12+256)","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"红米Turbo5 (16+256)","spec":"","grades":[{"name":"废板-整机","price":360}]},{"name":"红米Turbo5 (12+512)","spec":"","grades":[{"name":"废板-整机","price":230}]},{"name":"红米Turbo5 (16+512)","spec":"","grades":[{"name":"废板-整机","price":400}]},{"name":"红米Turbo4 (12+256)","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"红米Turbo4 (16+256)","spec":"","grades":[{"name":"废板-整机","price":360}]},{"name":"红米Turbo4 (12+512)","spec":"","grades":[{"name":"废板-整机","price":230}]},{"name":"红米Turbo4 (16+512)","spec":"","grades":[{"name":"废板-整机","price":400}]},{"name":"红米Turbo3 (8+256)","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"红米Turbo3 (12+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"红米Turbo3 (12+512)","spec":"","grades":[{"name":"废板-整机","price":280}]},{"name":"红米Turbo3 (16+512)","spec":"","grades":[{"name":"废板-整机","price":430}]},{"name":"红米Turbo3 (16+1TB)","spec":"","grades":[{"name":"废板-整机","price":475}]},{"name":"红米R70","spec":"","grades":[{"name":"废板-整机","price":130}]},{"name":"红米15R","spec":"","grades":[{"name":"废板-整机","price":120}]},{"name":"红米14c","spec":"","grades":[{"name":"废板-整机","price":130}]},{"name":"红米13R","spec":"","grades":[{"name":"废板-整机","price":120}]},{"name":"红米13c 4G","spec":"","grades":[{"name":"废板-整机","price":120}]},{"name":"红米12R","spec":"","grades":[{"name":"废板-整机","price":120}]},{"name":"红米12c","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"红米10XPro 5G","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"红米10X 5G","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"红米10X 4G","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"红米10a","spec":"","grades":[{"name":"废板-整机","price":145}]},{"name":"红米10c","spec":"","grades":[{"name":"废板-整机","price":75}]},{"name":"红米9a","spec":"","grades":[{"name":"废板-整机","price":145}]},{"name":"红米9","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"红米8a","spec":"","grades":[{"name":"废板-整机","price":110}]},{"name":"红米8","spec":"","grades":[{"name":"废板-整机","price":110}]},{"name":"红米7a","spec":"","grades":[{"name":"废板-整机","price":55}]},{"name":"红米7","spec":"","grades":[{"name":"废板-整机","price":97}]},{"name":"红米6Pro","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"红米6a","spec":"","grades":[{"name":"废板-整机","price":40}]},{"name":"红米6","spec":"","grades":[{"name":"废板-整机","price":65}]},{"name":"红米5a","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"红米5p","spec":"","grades":[{"name":"废板-整机","price":92}]},{"name":"红米5","spec":"","grades":[{"name":"废板-整机","price":30}]},{"name":"红米4 (3+32)","spec":"","grades":[{"name":"废板-整机","price":33}]},{"name":"红米4 (2+16)","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"红米4a","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"红米4x","spec":"","grades":[{"name":"废板-整机","price":38}]},{"name":"红米3S","spec":"","grades":[{"name":"废板-整机","price":30}]},{"name":"红米3x","spec":"","grades":[{"name":"废板-整机","price":30}]},{"name":"红米3","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"红米S2","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"红米2 16g","spec":"","grades":[{"name":"废板-整机","price":16}]},{"name":"红米2 8G","spec":"","grades":[{"name":"废板-整机","price":16}]},{"name":"红米1","spec":"","grades":[{"name":"废板-整机","price":11}]},{"name":"红米Pro","spec":"","grades":[{"name":"废板-整机","price":38}]}],"华为":[{"name":"MATE X7","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"MATE X5","spec":"","grades":[{"name":"废板-整机","price":130}]},{"name":"MATE X3","spec":"","grades":[{"name":"废板-整机","price":130}]},{"name":"matex2 5G典藏版","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Mate X2 5G","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"MATE XS2","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"MATE XS 5G","spec":"","grades":[{"name":"废板-整机","price":130}]},{"name":"Mate X 5G","spec":"","grades":[{"name":"废板-整机","price":130}]},{"name":"novoflip","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"pocket2","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"Purax","spec":"","grades":[{"name":"废板-整机","price":92}]},{"name":"Pocket S 4G","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"p50pocket","spec":"","grades":[{"name":"废板-整机","price":195}]},{"name":"Mate XT","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Mate XTS","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"MATE 80","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"MATE 80 pro","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"MATE 70 Pro","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"MATE 60 RS 非凡大师版","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"MATE 60 Pro+","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"MATE 60 Pro","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"MATE 60","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"MATE 50 RS 保时捷4G","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"MATE 50 Pro 4G","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"MATE 50 4G","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"MATE 50E 4G","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"Mate40PRO+","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"Mate40PRO 5G (8+256)","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"Mate40PRO 5G (8+128)","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"Mate40PRO 4G","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"Mate40 Rs保时捷 (12+256/12+512)","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"Mate40 Rs 保时捷 (8+256)","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"Mate40E 5G","spec":"","grades":[{"name":"废板-整机","price":87}]},{"name":"Mate40","spec":"","grades":[{"name":"废板-整机","price":87}]},{"name":"Mate40E 4G","spec":"","grades":[{"name":"废板-整机","price":87}]},{"name":"Mate30pro 5G","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"Mate30pro 4G","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"Mate30 RS 保时捷","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"Mate30Epro 5G","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"Mate30 5G 高配","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"Mate30 5G 低配","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"Mate30 4G 高配","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"Mate30 4G 低配","spec":"","grades":[{"name":"废板-整机","price":75}]},{"name":"Mate20 Rs 保时捷","spec":"","grades":[{"name":"废板-整机","price":120}]},{"name":"Mate20 Pro (8+256)","spec":"","grades":[{"name":"废板-整机","price":97}]},{"name":"Mate20 pro (8+128)","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"Mate20 pro (6+128)","spec":"","grades":[{"name":"废板-整机","price":70}]},{"name":"Mate20 (6+128)","spec":"","grades":[{"name":"废板-整机","price":65}]},{"name":"Mate20 (6+64)","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"Mate20x (8+256)","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"Mate20x (8+128)","spec":"","grades":[{"name":"废板-整机","price":75}]},{"name":"Mate10pro","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"Mate10","spec":"","grades":[{"name":"废板-整机","price":55}]},{"name":"Mate9保时捷版","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"Mate9pro","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"Mate9","spec":"","grades":[{"name":"废板-整机","price":55}]},{"name":"Mate8 (4+64)","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"Mate8 (3+32)","spec":"","grades":[{"name":"废板-整机","price":30}]},{"name":"MateRs","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"Mate S","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"p80","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"P70 ultra","spec":"","grades":[{"name":"废板-整机","price":130}]},{"name":"p80ultra","spec":"","grades":[{"name":"废板-整机","price":130}]},{"name":"p70pro+","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"p70pro","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"p70","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"p60Art","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"p60pro","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"p60 (8+256/8+512)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"p60 (8+128)","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"p50pro (8+256/8+512)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"p50pro (8+128)","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"P50 E 4G","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"P50","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"P40 pro+","spec":"","grades":[{"name":"废板-整机","price":92}]},{"name":"P40 pro (8+256)","spec":"","grades":[{"name":"废板-整机","price":92}]},{"name":"P40 pro (8+128)","spec":"","grades":[{"name":"废板-整机","price":92}]},{"name":"P40 (8+256)","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"P40 (8+128)","spec":"","grades":[{"name":"废板-整机","price":92}]},{"name":"P40 (6+128)","spec":"","grades":[{"name":"废板-整机","price":70}]},{"name":"P30 (8+256)","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"P30 (8+128)","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"P30 (6+128/8+64)","spec":"","grades":[{"name":"废板-整机","price":65}]},{"name":"P30pro","spec":"","grades":[{"name":"废板-整机","price":87}]},{"name":"P20pro","spec":"","grades":[{"name":"废板-整机","price":70}]},{"name":"P20","spec":"","grades":[{"name":"废板-整机","price":55}]},{"name":"P10plus","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"P10","spec":"","grades":[{"name":"废板-整机","price":55}]},{"name":"P9 (4+64)","spec":"","grades":[{"name":"废板-整机","price":45}]},{"name":"P9 (3+32)","spec":"","grades":[{"name":"废板-整机","price":30}]},{"name":"P9plus","spec":"","grades":[{"name":"废板-整机","price":45}]},{"name":"hi畅享80plus","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"Hi 畅享80pro","spec":"","grades":[{"name":"废板-整机","price":92}]},{"name":"Hi 畅享80","spec":"","grades":[{"name":"废板-整机","price":120}]},{"name":"Hi 畅享70pro","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"Hi 畅享70plus","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"Hi 畅享70","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Hi 畅享60pro","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Hi 畅享60","spec":"","grades":[{"name":"废板-整机","price":92}]},{"name":"Hi Nova12 SE","spec":"","grades":[{"name":"废板-整机","price":230}]},{"name":"Hi Nova 11 5G","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"Hi nova11se","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Hi nova 10PRO","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Hi nova10se","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Hi nova 10","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"HI Nova9 Pro (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"HI Nova9 Pro (8+256)","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"HI Nova9 (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"HI Nova9 (8+256)","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"HI Nova9 se","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"HI Nova9 Z","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"nova 16 Ultra","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"nova 16 Pro","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"nova 16","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"nova 16Z","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"nova 16SE","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"nova15","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"nova 14 Ultra","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"nova15pro","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"nova14pro","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"nova13","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"nova13pro","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"nova14","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"nova12ultra","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"nova12pro (12+512)","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"nova12pro (12+256)","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"nova12活力版","spec":"","grades":[{"name":"废板-整机","price":220}]},{"name":"nova12 (8+512)","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"nova12 (8+256)","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"Nova 11 Ultra 4G","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"Nova 11 PRO 4G","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"nova11 (8+256)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"nova11 (8+512)","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"nova11se (8+256)","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"nova11se (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"nova10pro (8+256)","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"nova10pro (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"nova10se (8+256)","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"nova10se (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Nova 10Z","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"nova10青春","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"nova10 (8+256)","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"nova10 (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Nova9 Pro (8+256)","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"Nova9 Pro (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"nova9se","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Nova9 (8+256)","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"Nova9 (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Nova8 Pro 5G","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Nova8 Pro 4G","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Nova8 se5G","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Nova8 se4G","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Nova8se活力版","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Nova8","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"Nova7pro","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Nova7 5G","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Nova7se活力版","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"nova7se乐活版","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Nova7se","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Nova6 5G","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"Nova6 4G","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"Nova6 se","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"Nova5pro","spec":"","grades":[{"name":"废板-整机","price":92}]},{"name":"Nova5i (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"Nova5i (6+128)","spec":"","grades":[{"name":"废板-整机","price":135}]},{"name":"Nova5ipro (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"Nova5ipro (6+128)","spec":"","grades":[{"name":"废板-整机","price":120}]},{"name":"Nova5ipro (8+256)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"Nova5z","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"Nova5","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"Nova4 (8+128)","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"Nova4 (6+128)","spec":"","grades":[{"name":"废板-整机","price":65}]},{"name":"Nova4e","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"Nova3 (6+128)","spec":"","grades":[{"name":"废板-整机","price":65}]},{"name":"Nova3 (6+64)","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"Nova3e","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"Nova3i","spec":"","grades":[{"name":"废板-整机","price":97}]},{"name":"Nova2plus","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"Nova2s","spec":"","grades":[{"name":"废板-整机","price":65}]},{"name":"Nova2","spec":"","grades":[{"name":"废板-整机","price":65}]},{"name":"Nova青春","spec":"","grades":[{"name":"废板-整机","price":65}]},{"name":"Nova (4+64)","spec":"","grades":[{"name":"废板-整机","price":135}]},{"name":"Nova (3+32)","spec":"","grades":[{"name":"废板-整机","price":40}]},{"name":"畅享90 Plus","spec":"","grades":[{"name":"废板-整机","price":92}]},{"name":"畅享90 Pro Max","spec":"","grades":[{"name":"废板-整机","price":92}]},{"name":"畅享80Plus","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"畅享80","spec":"","grades":[{"name":"废板-整机","price":92}]},{"name":"畅享70Z","spec":"","grades":[{"name":"废板-整机","price":92}]},{"name":"畅享70x","spec":"","grades":[{"name":"废板-整机","price":92}]},{"name":"畅享70PRO (8+256)","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"畅享70PRO (8+128)","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"畅享70s","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"畅享70","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"畅享60 Pro 4G","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"畅享60X 4G","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"畅享60","spec":"","grades":[{"name":"废板-整机","price":92}]},{"name":"畅享60s","spec":"","grades":[{"name":"废板-整机","price":92}]},{"name":"畅享50Pro","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"畅享50Z","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"畅享50 (6+128)","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"畅享50 (8+128/8+256)","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"畅享20Pro高配","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"畅享20Pro低配","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"畅享20Plus","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"畅享20se","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"畅享20E","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"畅享20","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"畅享10plus (6+128/8+128)","spec":"","grades":[{"name":"废板-整机","price":130}]},{"name":"畅享10plus (4+128)","spec":"","grades":[{"name":"废板-整机","price":130}]},{"name":"畅享10s","spec":"","grades":[{"name":"废板-整机","price":137}]},{"name":"畅享10e","spec":"","grades":[{"name":"废板-整机","price":145}]},{"name":"畅享10","spec":"","grades":[{"name":"废板-整机","price":145}]},{"name":"畅享9 plus","spec":"","grades":[{"name":"废板-整机","price":145}]},{"name":"畅享9e (3+32)","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"畅享9e (3+64)","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"畅享9s","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"畅享9","spec":"","grades":[{"name":"废板-整机","price":120}]},{"name":"畅享8e (3+32)","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"畅享8e (2+16)","spec":"","grades":[{"name":"废板-整机","price":30}]},{"name":"畅享8p","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"畅享8","spec":"","grades":[{"name":"废板-整机","price":87}]},{"name":"畅享7s","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"畅享7p高配","spec":"","grades":[{"name":"废板-整机","price":75}]},{"name":"畅享7p低配","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"畅享6","spec":"","grades":[{"name":"废板-整机","price":35}]},{"name":"畅享max","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"畅享Z (6+128/8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"畅享Z (6+64)","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"畅享8e青春","spec":"","grades":[{"name":"废板-整机","price":30}]},{"name":"畅玩80pro","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"畅玩70plus","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"畅玩60a","spec":"","grades":[{"name":"废板-整机","price":120}]},{"name":"畅玩60m","spec":"","grades":[{"name":"废板-整机","price":120}]},{"name":"畅玩60","spec":"","grades":[{"name":"废板-整机","price":120}]},{"name":"畅玩60plus","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"畅玩50","spec":"","grades":[{"name":"废板-整机","price":120}]},{"name":"畅玩50plus","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"畅玩40c","spec":"","grades":[{"name":"废板-整机","price":137}]},{"name":"畅玩40plus","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"畅玩40S","spec":"","grades":[{"name":"废板-整机","price":137}]},{"name":"畅玩40","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"畅玩30PIUS","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"畅玩30M","spec":"","grades":[{"name":"废板-整机","price":135}]},{"name":"畅玩30","spec":"","grades":[{"name":"废板-整机","price":135}]},{"name":"畅玩20 PRO","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"畅玩20A","spec":"","grades":[{"name":"废板-整机","price":127}]},{"name":"畅玩20","spec":"","grades":[{"name":"废板-整机","price":127}]},{"name":"畅玩9a","spec":"","grades":[{"name":"废板-整机","price":145}]},{"name":"畅玩8x max","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"畅玩8a (3+32)","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"畅玩8a (3+64)","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"畅玩8c","spec":"","grades":[{"name":"废板-整机","price":110}]},{"name":"畅玩8","spec":"","grades":[{"name":"废板-整机","price":40}]},{"name":"畅玩7a (3+32)","spec":"","grades":[{"name":"废板-整机","price":45}]},{"name":"畅玩7a (2+32)","spec":"","grades":[{"name":"废板-整机","price":30}]},{"name":"畅玩7x","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"畅玩7c","spec":"","grades":[{"name":"废板-整机","price":87}]},{"name":"畅玩6x高配","spec":"","grades":[{"name":"废板-整机","price":75}]},{"name":"畅玩6x低配","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"畅玩5","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"麦芒40","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"麦芒30","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"麦芒A20 5G","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"麦芒20 5G","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"麦芒11","spec":"","grades":[{"name":"废板-整机","price":92}]},{"name":"麦芒10se","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"麦芒10","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"麦芒9","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"麦芒8","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"麦芒7","spec":"","grades":[{"name":"废板-整机","price":92}]},{"name":"麦芒6","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"麦芒5 (4+64)","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"麦芒5 (3+32)","spec":"","grades":[{"name":"废板-整机","price":40}]},{"name":"麦芒4电信","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"麦芒4","spec":"","grades":[{"name":"废板-整机","price":40}]},{"name":"优畅享50Plus 5G","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"优畅享50Pro","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"优畅享50","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"优畅享30e","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"优畅享20plus","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"优畅享20","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"雷鸟","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"NZONE 50Pro 5G","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"智选s7pro+","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"智选s7pro","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"智选s7","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"鼎桥 P50 5G","spec":"","grades":[{"name":"废板-整机","price":130}]},{"name":"鼎桥 M40","spec":"","grades":[{"name":"废板-整机","price":92}]},{"name":"鼎桥 N8 Pro","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"WIKO 5G","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"NEX US","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"G9plus","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"G9","spec":"","grades":[{"name":"废板-整机","price":35}]},{"name":"G7p","spec":"","grades":[{"name":"废板-整机","price":17}]},{"name":"G7","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"G6","spec":"","grades":[{"name":"废板-整机","price":7}]},{"name":"G750","spec":"","grades":[{"name":"废板-整机","price":8}]},{"name":"G730","spec":"","grades":[{"name":"废板-整机","price":7}]},{"name":"G629","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G628","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G621双卡","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G621单卡","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G620双卡","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G620单卡","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G620s","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G610","spec":"","grades":[{"name":"废板-整机","price":7}]},{"name":"P8青春电信","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"P8青春","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"P8max","spec":"","grades":[{"name":"废板-整机","price":22}]},{"name":"P8标配","spec":"","grades":[{"name":"废板-整机","price":22}]},{"name":"P8电信","spec":"","grades":[{"name":"废板-整机","price":22}]},{"name":"P7","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"P6","spec":"","grades":[{"name":"废板-整机","price":7}]},{"name":"C8818","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"C8817L","spec":"","grades":[{"name":"废板-整机","price":9}]},{"name":"C8817D","spec":"","grades":[{"name":"废板-整机","price":9}]},{"name":"C8815/C8816","spec":"","grades":[{"name":"废板-整机","price":7}]},{"name":"C8812/C8813","spec":"","grades":[{"name":"废板-整机","price":7}]},{"name":"C199","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"B199","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"A199","spec":"","grades":[{"name":"废板-整机","price":7}]},{"name":"HOL","spec":"","grades":[{"name":"废板-整机","price":7}]},{"name":"Mate7电信","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"Mate7","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"Mate2","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"Mate1","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"H30-u10","spec":"","grades":[{"name":"废板-整机","price":7}]},{"name":"H30-t00","spec":"","grades":[{"name":"废板-整机","price":7}]},{"name":"H30-t10","spec":"","grades":[{"name":"废板-整机","price":7}]},{"name":"H30单卡","spec":"","grades":[{"name":"废板-整机","price":7}]},{"name":"Gx1金色","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"Gx1白色","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"6a","spec":"","grades":[{"name":"废板-整机","price":35}]},{"name":"畅享5海外版","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"畅享5","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"5x移动","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"5x全网","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"5x电信","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"5x联通","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"5a移动","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"5a全网","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"5s","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"5c","spec":"","grades":[{"name":"废板-整机","price":30}]},{"name":"4a全网电信","spec":"","grades":[{"name":"废板-整机","price":12}]},{"name":"4a移动","spec":"","grades":[{"name":"废板-整机","price":12}]},{"name":"4c电信","spec":"","grades":[{"name":"废板-整机","price":17}]},{"name":"4c","spec":"","grades":[{"name":"废板-整机","price":17}]},{"name":"4x (2g)","spec":"","grades":[{"name":"废板-整机","price":17}]},{"name":"4x (che1全网)","spec":"","grades":[{"name":"废板-整机","price":17}]},{"name":"4x (1g)","spec":"","grades":[{"name":"废板-整机","price":17}]}],"荣耀":[{"name":"荣耀 Magic v","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀 magic vs2","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀 Magic vs","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀 magicv2","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀 Magic Vs3","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀 magicv3","spec":"","grades":[{"name":"废板-整机","price":220}]},{"name":"荣耀 Magic v Flip","spec":"","grades":[{"name":"废板-整机","price":220}]},{"name":"荣耀VPurse","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"荣耀600超级版 5G","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"荣耀500pro","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀Robot Phone","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"荣耀500","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"荣耀400pro","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀400","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"荣耀300","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"荣耀300pro","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀200pro","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀200","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"荣耀100pro","spec":"","grades":[{"name":"废板-整机","price":220}]},{"name":"荣耀100","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀90gt","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀90pro","spec":"","grades":[{"name":"废板-整机","price":220}]},{"name":"荣耀90","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀80gt","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"荣耀gt","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"荣耀80se","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"荣耀80Pro直屏版","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"荣耀80 pro","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"荣耀80","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"荣耀70 Pro","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"荣耀70","spec":"","grades":[{"name":"废板-整机","price":230}]},{"name":"荣耀60 Pro","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"荣耀60 SE","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"荣耀60","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀50pro","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"荣耀50 (8+256/12+256)","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"荣耀50 (8+128)","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"荣耀50 se (12+256)","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"荣耀50 se (8+256)","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"荣耀50 se (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀30 Pro+","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"荣耀30 Pro","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"荣耀30青春 (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀30青春 (6+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀30s","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"荣耀30","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"荣耀30青春 (6+64G)","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"荣耀20Pro高配","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"荣耀20Pro低配","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"荣耀20 (8+256)","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"荣耀20 (6+128/8+128)","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"荣耀20青春 (6+128)","spec":"","grades":[{"name":"废板-整机","price":120}]},{"name":"荣耀20青春 (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"荣耀20青春 (4+64/6+64)","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"荣耀20s (8+128)","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"荣耀20s (6+128)","spec":"","grades":[{"name":"废板-整机","price":120}]},{"name":"荣耀20i","spec":"","grades":[{"name":"废板-整机","price":145}]},{"name":"荣耀10青春","spec":"","grades":[{"name":"废板-整机","price":145}]},{"name":"荣耀10","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"荣耀Note10","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"荣耀9x pro (8+256)","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"荣耀9x pro (8+128)","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"荣耀9x pro (6+64)","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"荣耀9x (8+128)","spec":"","grades":[{"name":"废板-整机","price":140}]},{"name":"荣耀9x (6+128)","spec":"","grades":[{"name":"废板-整机","price":127}]},{"name":"荣耀9x (6+64)","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"荣耀9x (4+64)","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"荣耀9i","spec":"","grades":[{"name":"废板-整机","price":105}]},{"name":"荣耀9青春","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"荣耀9","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"荣耀8X (6+128)","spec":"","grades":[{"name":"废板-整机","price":135}]},{"name":"荣耀8 (4+64/4+128/6+64)","spec":"","grades":[{"name":"废板-整机","price":135}]},{"name":"荣耀8青春高配","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"荣耀8青春低配","spec":"","grades":[{"name":"废板-整机","price":35}]},{"name":"荣耀Note8","spec":"","grades":[{"name":"废板-整机","price":40}]},{"name":"荣耀8","spec":"","grades":[{"name":"废板-整机","price":45}]},{"name":"荣耀X50","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"荣耀V9play","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"荣耀7i金色","spec":"","grades":[{"name":"废板-整机","price":40}]},{"name":"荣耀7i白色","spec":"","grades":[{"name":"废板-整机","price":17}]},{"name":"荣耀6p","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"荣耀6","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"荣耀7","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"荣耀7电信","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"荣耀x70ProMax 5G","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"荣耀x80ProMax 5G","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"荣耀x70i","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"荣耀x70","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"荣耀x60pro","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"荣耀x60gt","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"荣耀x60","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"荣耀x60i","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"荣耀x50Pro","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"荣耀x50i+","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"荣耀x50i (8+256) 5G","spec":"","grades":[{"name":"废板-整机","price":230}]},{"name":"荣耀x50i (12+256) 5G","spec":"","grades":[{"name":"废板-整机","price":230}]},{"name":"荣耀x50gt","spec":"","grades":[{"name":"废板-整机","price":185}]},{"name":"荣耀x50 (8+256)","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"荣耀x50 (8+128)","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"荣耀x50 (12+256)","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"荣耀x50 (12+512)","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"荣耀x40gt","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"荣耀x40i (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀x40i (8+256)","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"荣耀x40 (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀x40 (8+256)","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"荣耀x40 (12+256)","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"荣耀x40 (6+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀x30MAX","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀x30i (8+128/8+256)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀x30i (6+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀x30 (8+256)","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"荣耀x30 (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀x30 (6+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀x20se (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀x20se (6+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀x20","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀x10 (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀x10 (6+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀x10 (6+64)","spec":"","grades":[{"name":"废板-整机","price":130}]},{"name":"荣耀X10MAX (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀x10max (6+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀x10max (6+64)","spec":"","grades":[{"name":"废板-整机","price":130}]},{"name":"荣耀V40轻奢版","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀V40","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"荣耀V30 pro","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"荣耀V30 5G","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"荣耀V20高配","spec":"","grades":[{"name":"废板-整机","price":87}]},{"name":"荣耀V20低配","spec":"","grades":[{"name":"废板-整机","price":65}]},{"name":"荣耀V10","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"荣耀V9","spec":"","grades":[{"name":"废板-整机","price":65}]},{"name":"荣耀V8","spec":"","grades":[{"name":"废板-整机","price":45}]},{"name":"荣耀play 11T 5G","spec":"","grades":[{"name":"废板-整机","price":120}]},{"name":"荣耀play10c","spec":"","grades":[{"name":"废板-整机","price":120}]},{"name":"荣耀play10A","spec":"","grades":[{"name":"废板-整机","price":120}]},{"name":"荣耀play9T","spec":"","grades":[{"name":"废板-整机","price":120}]},{"name":"荣耀play9Tpro","spec":"","grades":[{"name":"废板-整机","price":120}]},{"name":"荣耀play9C","spec":"","grades":[{"name":"废板-整机","price":130}]},{"name":"荣耀play8Tpro","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"荣耀play8T","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"荣耀play7Tpro","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀Play7T","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀Play6C","spec":"","grades":[{"name":"废板-整机","price":130}]},{"name":"荣耀Play6T Pro","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀Play6T","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀Play5T Pro","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"荣耀Play5T","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"荣耀Play5t活力版","spec":"","grades":[{"name":"废板-整机","price":130}]},{"name":"荣耀Play5活力版","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀Play5 (8+256)","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"荣耀Play5 (8+128)","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀Play4t Pro","spec":"","grades":[{"name":"废板-整机","price":137}]},{"name":"荣耀Play4 Pro","spec":"","grades":[{"name":"废板-整机","price":75}]},{"name":"荣耀Play4t","spec":"","grades":[{"name":"废板-整机","price":137}]},{"name":"荣耀Play4","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀Play3e","spec":"","grades":[{"name":"废板-整机","price":45}]},{"name":"荣耀Play3","spec":"","grades":[{"name":"废板-整机","price":145}]},{"name":"荣耀Play (6+64/6+128)","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"荣耀Play (4+64)","spec":"","grades":[{"name":"废板-整机","price":45}]},{"name":"荣耀Magic 8 Pro","spec":"","grades":[{"name":"废板-整机","price":300}]},{"name":"荣耀Magic 8","spec":"","grades":[{"name":"废板-整机","price":300}]},{"name":"荣耀Magic7","spec":"","grades":[{"name":"废板-整机","price":300}]},{"name":"荣耀Magic7pro","spec":"","grades":[{"name":"废板-整机","price":300}]},{"name":"荣耀Magic6Rs保时捷","spec":"","grades":[{"name":"废板-整机","price":300}]},{"name":"荣耀Magic6 至臻","spec":"","grades":[{"name":"废板-整机","price":300}]},{"name":"荣耀Magic6pro","spec":"","grades":[{"name":"废板-整机","price":260}]},{"name":"荣耀Magic6","spec":"","grades":[{"name":"废板-整机","price":260}]},{"name":"荣耀Magic5 至臻","spec":"","grades":[{"name":"废板-整机","price":280}]},{"name":"荣耀Magic5Pro","spec":"","grades":[{"name":"废板-整机","price":240}]},{"name":"荣耀Magic5","spec":"","grades":[{"name":"废板-整机","price":240}]},{"name":"荣耀Magic4 至臻版","spec":"","grades":[{"name":"废板-整机","price":260}]},{"name":"荣耀Magic4 pro","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"荣耀Magic4","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"荣耀Magic3 Pro","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"荣耀Magic3 至臻版","spec":"","grades":[{"name":"废板-整机","price":220}]},{"name":"荣耀Magic3","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"荣耀Magic2","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"荣耀Magic","spec":"","grades":[{"name":"废板-整机","price":40}]},{"name":"荣耀power2","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"荣耀power","spec":"","grades":[{"name":"废板-整机","price":180}]}],"iPhone":[{"name":"iPhone 17 Pro Max","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"iPhone 17","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"iPhone 17 Pro","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"iPhone 17 Air","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"iPhone 16 Pro Max","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"iPhone 16 Pro","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"iPhone 16 Plus","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"iPhone 16","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"iPhone 16e","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"iPhone 15 Pro Max","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"iPhone 15 Pro","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"iPhone 15 Plus","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"iPhone 15","spec":"","grades":[{"name":"废板-整机","price":100}]},{"name":"iPhone 14 Pro Max","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"iPhone 14 Pro","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"iPhone 14 Plus","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"iPhone 14","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"iPhone 13 Pro Max","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"iPhone 13 Pro","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"iPhone 13 mini","spec":"","grades":[{"name":"废板-整机","price":45}]},{"name":"iPhone 13","spec":"","grades":[{"name":"废板-整机","price":45}]},{"name":"iPhone 12 Pro Max","spec":"","grades":[{"name":"废板-整机","price":45}]},{"name":"iPhone 12 Pro","spec":"","grades":[{"name":"废板-整机","price":45}]},{"name":"iPhone 12 mini","spec":"","grades":[{"name":"废板-整机","price":45}]},{"name":"iPhone 12","spec":"","grades":[{"name":"废板-整机","price":45}]},{"name":"iPhone 11 Pro Max","spec":"","grades":[{"name":"废板-整机","price":45}]},{"name":"iPhone 11 Pro","spec":"","grades":[{"name":"废板-整机","price":45}]},{"name":"iPhone 11","spec":"","grades":[{"name":"废板-整机","price":45}]},{"name":"iPhone SE 二代","spec":"","grades":[{"name":"废板-整机","price":40}]},{"name":"iPhone XS Max","spec":"","grades":[{"name":"废板-整机","price":45}]},{"name":"iPhone XS","spec":"","grades":[{"name":"废板-整机","price":45}]},{"name":"iPhone XR","spec":"","grades":[{"name":"废板-整机","price":45}]},{"name":"iPhone X","spec":"","grades":[{"name":"废板-整机","price":40}]},{"name":"iPhone 8 Plus","spec":"","grades":[{"name":"废板-整机","price":30}]},{"name":"iPhone 8","spec":"","grades":[{"name":"废板-整机","price":30}]},{"name":"iPhone 7 Plus","spec":"","grades":[{"name":"废板-整机","price":30}]},{"name":"iPhone 7","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"iPhone 6s Plus","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"iPhone 6s","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"iPhone 6 Plus","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"iPhone 6","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"iPhone SE 一代（5SE）","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"iPhone 5s","spec":"","grades":[{"name":"废板-整机","price":12}]},{"name":"iPhone 4s","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"苹果5/苹果5c","spec":"","grades":[{"name":"废板-整机","price":27}]},{"name":"苹果4/苹果4s","spec":"","grades":[{"name":"废板-整机","price":42}]},{"name":"苹果3代","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"假苹果","spec":"","grades":[{"name":"废板-整机","price":0}]}],"三星":[{"name":"w25","spec":"","grades":[{"name":"废板-整机","price":240}]},{"name":"W24","spec":"","grades":[{"name":"废板-整机","price":240}]},{"name":"W24flip","spec":"","grades":[{"name":"废板-整机","price":92}]},{"name":"W23","spec":"","grades":[{"name":"废板-整机","price":240}]},{"name":"W23flip","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"W22","spec":"","grades":[{"name":"废板-整机","price":240}]},{"name":"W2021","spec":"","grades":[{"name":"废板-整机","price":220}]},{"name":"W2020","spec":"","grades":[{"name":"废板-整机","price":170}]},{"name":"W2019","spec":"","grades":[{"name":"废板-整机","price":92}]},{"name":"W2018","spec":"","grades":[{"name":"废板-整机","price":30}]},{"name":"W2017","spec":"","grades":[{"name":"废板-整机","price":25}]},{"name":"W2016","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"W2015","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"W2014","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"W2013","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"W999","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"Note20Ultra 5G水货","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"Note20Ultra 5G","spec":"","grades":[{"name":"废板-整机","price":92}]},{"name":"Note20 5G水货","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"Note20 5G","spec":"","grades":[{"name":"废板-整机","price":92}]},{"name":"Note10+ 5G/N9760","spec":"","grades":[{"name":"废板-整机","price":45}]},{"name":"Note10+/N976v水货","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"Note10/N9700","spec":"","grades":[{"name":"废板-整机","price":45}]},{"name":"Note10/N970n水货","spec":"","grades":[{"name":"废板-整机","price":45}]},{"name":"N9600/Note9","spec":"","grades":[{"name":"废板-整机","price":45}]},{"name":"N960v美版/Note9","spec":"","grades":[{"name":"废板-整机","price":45}]},{"name":"N955u/p/v/a/Note8","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"N9500港版/Note8","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"N9500/Note8","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"N9200美版/Note5","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"N9200港版/Note5","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"N9200/Note5","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"N910f/t/u/Note4","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"G906W/08v/9W/Note4","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"N9150/Note4","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"N9200a/p/t/v/s/Note5","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"N9300/8/08s/Note5","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"N9005/Note3","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"N9002/6/9/Note3","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"N900/Note3","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"N915v/08v/09/Note3","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"N7505/Note3mini","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"N7300/08/02/09/Note3","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"N7000","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"Note7","spec":"","grades":[{"name":"废板-整机","price":30}]},{"name":"Note4韩版","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"J810","spec":"","grades":[{"name":"废板-整机","price":25}]},{"name":"J7109","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"J7108","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"J7008","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"J700f","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"J6","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"J530f","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"J530S","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"J5108","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"J500f","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"J5008","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"J3300","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"J3119","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"J3110","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"J3109","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"I9507v/08v/S4","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"I9505/L720/S4","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"I9500/02/08/09/S4","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"I9300i/8i/9i/S3","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"I9300/05/08/S3","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"I939d/S3","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"I9228","spec":"","grades":[{"name":"废板-整机","price":25}]},{"name":"I9220","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"I9260","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"I9208","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"I9200","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"I9192","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"I9168","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"I9158","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"I9152","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"I9128","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"I9118","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"I9100","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"I9082","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"I9060","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"I8268","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"I8262d","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"I8190","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"I8558","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"I8552","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"I869","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"I829","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"I535/L710/S3","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"I377/I545/S4","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"Z Fold7（国行）","spec":"","grades":[{"name":"废板-整机","price":260}]},{"name":"Z Fold6（国行）","spec":"","grades":[{"name":"废板-整机","price":240}]},{"name":"Z Fold6（水货）","spec":"","grades":[{"name":"废板-整机","price":190}]},{"name":"Z Fold5","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"Z Fold5（水货）","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"Z Fold4","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"Z Fold4（水货）","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"Z Fold3","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"Z Fold3（水货）","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"Z Fold2","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"Z Fold2（水货）","spec":"","grades":[{"name":"废板-整机","price":250}]},{"name":"Fold","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"Fold（水货）","spec":"","grades":[{"name":"废板-整机","price":180}]},{"name":"Z Flip5（水货）","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"Z Flip5","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"Z Flip4（水货）","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"Z Flip4","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"Z Flip3（水货）","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"Z Flip3","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"Z Flip2（水货）","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"Z Flip2","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"Z Flip（水货）","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"Z Flip","spec":"","grades":[{"name":"废板-整机","price":210}]},{"name":"S25 Ultra国行","spec":"","grades":[{"name":"废板-整机","price":220}]},{"name":"S25 Ultra水货","spec":"","grades":[{"name":"废板-整机","price":220}]},{"name":"s25","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"s24 ultra","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"s23 ultra水货","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"s23 ultra","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"s23（8+256）","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"s23（8+128）","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"s22+国行","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"s22+水货","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"s22国行","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"s22水货","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"S22u水货","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"s22 ultra","spec":"","grades":[{"name":"废板-整机","price":200}]},{"name":"s21 FE","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"S21+/G996N水货","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"S21+/G9960","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"S21/G9910","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"S21/G991N水货","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"s21+ultra水货","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"s21+ultra","spec":"","grades":[{"name":"废板-整机","price":82}]},{"name":"S20ultra/G9880","spec":"","grades":[{"name":"废板-整机","price":70}]},{"name":"S20+/G9860","spec":"","grades":[{"name":"废板-整机","price":65}]},{"name":"S20/G9810","spec":"","grades":[{"name":"废板-整机","price":65}]},{"name":"G988N/S20ultra水货","spec":"","grades":[{"name":"废板-整机","price":65}]},{"name":"S20+/G986N","spec":"","grades":[{"name":"废板-整机","price":65}]},{"name":"S20水货","spec":"","grades":[{"name":"废板-整机","price":65}]},{"name":"S10+/G9750","spec":"","grades":[{"name":"废板-整机","price":55}]},{"name":"G9730/S10","spec":"","grades":[{"name":"废板-整机","price":55}]},{"name":"973u/S10水货","spec":"","grades":[{"name":"废板-整机","price":55}]},{"name":"G9700/S10e","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"s10E水货","spec":"","grades":[{"name":"废板-整机","price":55}]},{"name":"s10+水货","spec":"","grades":[{"name":"废板-整机","price":55}]},{"name":"G9650/S9+","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"G9600/S9","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"G960U/S9美版","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"G965U/S9+美版","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"G955fd/S8+","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"G955f/S8+","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"G9550/S8+美版","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"G9550/S8+港版","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"G9550/S8+","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"G9508/S8","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"G9500/S8","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"G950fd港版/S8","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"G950f港版/S8","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"G9500港版/S8","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"G9500/S8美版","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"G935fd/S7 edge","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"G9308/S7","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"G9300美版v/p/t/S7","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"G9300fd/S7","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"G9300/S7","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"G9300f/S7","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"G935韩版k/s/n/l/S7 edge","spec":"","grades":[{"name":"废板-整机","price":30}]},{"name":"G9350/S7 edge","spec":"","grades":[{"name":"废板-整机","price":30}]},{"name":"G935美版v/p/t/S7 edge","spec":"","grades":[{"name":"废板-整机","price":30}]},{"name":"G935f/S7 edge","spec":"","grades":[{"name":"废板-整机","price":30}]},{"name":"s7","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"G9287港版/S6 edge+","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"G9280/S6 edge+","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"G928美版v/p/t/S6 edge+","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"G925美版v/p/t/S6 edge","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"G9250港版/S6 edge","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"G9250/S6 edge","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"G3818/G3812/G3819","spec":"","grades":[{"name":"废板-整机","price":7}]},{"name":"G925f/S6 edge","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"G9209/S6","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"G9208/S6","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"G9200美版/S6","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"G9200/S6","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"G908W/09w/09d/S5","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"G9006V/06w/08v/S5","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"G900a/t/v/p/h/S5","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"G906/S5韩版","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"G900F/S5","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"G9298","spec":"","grades":[{"name":"废板-整机","price":45}]},{"name":"G9198","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G977n","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"G8858/A9 Star","spec":"","grades":[{"name":"废板-整机","price":35}]},{"name":"G8850/A9 Star","spec":"","grades":[{"name":"废板-整机","price":35}]},{"name":"G8508s","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G7810","spec":"","grades":[{"name":"废板-整机","price":70}]},{"name":"G7509","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G7508","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G7200","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"g781n","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"G720","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G7109","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G7108v","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G7108","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G7106","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G6100","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"G6000","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G611L","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G610F","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G600","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G5700","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"G5570","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"G5520","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"G5510","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"G5500","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G5309","spec":"","grades":[{"name":"废板-整机","price":8}]},{"name":"G5308","spec":"","grades":[{"name":"废板-整机","price":8}]},{"name":"G5306w","spec":"","grades":[{"name":"废板-整机","price":8}]},{"name":"G532","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G5108/9/8q","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G3588v","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G3609","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G3606/3608","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G3588","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G3519","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G3518","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"G1650","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"G1600","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"C9008","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"C9000","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"C7018/C7 Pro","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"C7010/C7 Pro","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"C7100/c8","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"C7000","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"C5018/C5 Pro","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"C5010/c5 Pro","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"C5000","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"A22","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"A31","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"A11","spec":"","grades":[{"name":"废板-整机","price":35}]},{"name":"A9200/A9s","spec":"","grades":[{"name":"废板-整机","price":40}]},{"name":"A9100/A9 Pro","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"A90/A9080","spec":"","grades":[{"name":"废板-整机","price":40}]},{"name":"A9000","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"A8s/G8870","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"A8050","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"A8000","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"A71/A7160","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"A7108/A7","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"A7100/A7","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"A70s（A7070）","spec":"","grades":[{"name":"废板-整机","price":40}]},{"name":"A7009/A7","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"A70/A7050","spec":"","grades":[{"name":"废板-整机","price":40}]},{"name":"A7000/A7","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"A730N","spec":"","grades":[{"name":"废板-整机","price":40}]},{"name":"A730f","spec":"","grades":[{"name":"废板-整机","price":40}]},{"name":"A720s","spec":"","grades":[{"name":"废板-整机","price":40}]},{"name":"G6200/A6s","spec":"","grades":[{"name":"废板-整机","price":110}]},{"name":"A60/A6060","spec":"","grades":[{"name":"废板-整机","price":75}]},{"name":"A6058/A9 Star lite","spec":"","grades":[{"name":"废板-整机","price":75}]},{"name":"A6050/A9 Star lite","spec":"","grades":[{"name":"废板-整机","price":75}]},{"name":"A50s/A5070","spec":"","grades":[{"name":"废板-整机","price":55}]},{"name":"A530N","spec":"","grades":[{"name":"废板-整机","price":25}]},{"name":"三星 A5360","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"A5260","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"E5260","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"A526","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"A520","spec":"","grades":[{"name":"废板-整机","price":30}]},{"name":"A54","spec":"","grades":[{"name":"废板-整机","price":50}]},{"name":"A51/A5160","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"A5108/A5","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"A5100/A5","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"A5009/A5","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"A5000/A5","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"A40s/A3050","spec":"","grades":[{"name":"废板-整机","price":75}]},{"name":"A3009/A3","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"A3000/A3","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"a31/a315f","spec":"","grades":[{"name":"废板-整机","price":20}]},{"name":"M3070","spec":"","grades":[{"name":"废板-整机","price":40}]},{"name":"A32","spec":"","grades":[{"name":"废板-整机","price":40}]},{"name":"A305N","spec":"","grades":[{"name":"废板-整机","price":35}]},{"name":"三星 A02s","spec":"","grades":[{"name":"废板-整机","price":60}]},{"name":"A20s/A2070","spec":"","grades":[{"name":"废板-整机","price":30}]},{"name":"A20","spec":"","grades":[{"name":"废板-整机","price":25}]},{"name":"三星 GALAXY S8 Active","spec":"","grades":[{"name":"废板-整机","price":25}]},{"name":"8530","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"S7562","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"P729","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"P709","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"7系和3系","spec":"","grades":[{"name":"废板-整机","price":10}]},{"name":"E7000","spec":"","grades":[{"name":"废板-整机","price":17}]},{"name":"E210/R530/S3","spec":"","grades":[{"name":"废板-整机","price":15}]},{"name":"sc-02","spec":"","grades":[{"name":"废板-整机","price":17}]}]},"数码相机报价":{"佳能":[{"name":"EOS 5D Mark III","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"EOS 5D Mark IV","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"EOS 6D","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"EOS 6D Mark II","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"EOS 80D","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"EOS 90D","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"EOS 200D","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"EOS M50","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"EOS R5","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"EOS R6","spec":"","grades":[{"name":"废板-整机","price":0}]}],"尼康":[{"name":"D610","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"D750","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"D850","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"D5600","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"Z5","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"Z6","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"Z6 II","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"Z7","spec":"","grades":[{"name":"废板-整机","price":0}]}],"索尼":[{"name":"A7M2","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"A7M3","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"A7M4","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"A7R3","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"A6400","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"A6300","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"A6600","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"ZV-E10","spec":"","grades":[{"name":"废板-整机","price":0}]}],"富士":[{"name":"X-T3","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"X-T4","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"X-T5","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"X-S10","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"X100V","spec":"","grades":[{"name":"废板-整机","price":0}]}],"大疆":[{"name":"Osmo Pocket 2","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"Osmo Action 3","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"Osmo Action 4","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"Mini 3","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"Air 2S","spec":"","grades":[{"name":"废板-整机","price":0}]}]},"笔记本报价":{"联想":[{"name":"拯救者 Y7000P","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"拯救者 R9000P","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"小新 Air14","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"小新 Pro16","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"ThinkPad X1 Carbon","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"ThinkPad T490","spec":"","grades":[{"name":"废板-整机","price":0}]}],"苹果":[{"name":"MacBook Air M1","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"MacBook Air M2","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"MacBook Pro 13 M1","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"MacBook Pro 14 M1 Pro","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"MacBook Pro 16 M1 Pro","spec":"","grades":[{"name":"废板-整机","price":0}]}],"戴尔":[{"name":"XPS 13","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"XPS 15","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"灵越 14","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"G15","spec":"","grades":[{"name":"废板-整机","price":0}]}],"惠普":[{"name":"暗影精灵 8","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"暗影精灵 9","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"战 66","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"星 14","spec":"","grades":[{"name":"废板-整机","price":0}]}],"华硕":[{"name":"天选 3","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"天选 4","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"飞行堡垒 8","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"灵耀 14","spec":"","grades":[{"name":"废板-整机","price":0}]}],"华为":[{"name":"MateBook 14","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"MateBook D14","spec":"","grades":[{"name":"废板-整机","price":0}]},{"name":"MateBook X Pro","spec":"","grades":[{"name":"废板-整机","price":0}]}]},"新机靓机报价":{"iPhone":[{"name":"iPhone 13","spec":"","grades":[{"name":"靓机-整机","price":0}]},{"name":"iPhone 14","spec":"","grades":[{"name":"靓机-整机","price":0}]},{"name":"iPhone 15","spec":"","grades":[{"name":"靓机-整机","price":0}]},{"name":"iPhone 16","spec":"","grades":[{"name":"靓机-整机","price":0}]}],"华为":[{"name":"Mate 60","spec":"","grades":[{"name":"靓机-整机","price":0}]},{"name":"Mate 60 Pro","spec":"","grades":[{"name":"靓机-整机","price":0}]},{"name":"P60","spec":"","grades":[{"name":"靓机-整机","price":0}]},{"name":"P60 Pro","spec":"","grades":[{"name":"靓机-整机","price":0}]}],"小米":[{"name":"小米 14","spec":"","grades":[{"name":"靓机-整机","price":0}]},{"name":"小米 14 Pro","spec":"","grades":[{"name":"靓机-整机","price":0}]},{"name":"小米 13","spec":"","grades":[{"name":"靓机-整机","price":0}]}],"OPPO":[{"name":"Reno 11","spec":"","grades":[{"name":"靓机-整机","price":0}]},{"name":"Find X7","spec":"","grades":[{"name":"靓机-整机","price":0}]}],"vivo":[{"name":"X100","spec":"","grades":[{"name":"靓机-整机","price":0}]},{"name":"X100 Pro","spec":"","grades":[{"name":"靓机-整机","price":0}]},{"name":"S18","spec":"","grades":[{"name":"靓机-整机","price":0}]}],"荣耀":[{"name":"荣耀 100","spec":"","grades":[{"name":"靓机-整机","price":0}]},{"name":"荣耀 Magic6","spec":"","grades":[{"name":"靓机-整机","price":0}]}]}};
+var STORE_KEY = 'recycle_price_data_v2';
+var DATA = loadData();
+var CATS = Object.keys(DATA);
+var currentCat = CATS[0];
+var currentBrand = Object.keys(DATA[currentCat]||{})[0];
+var curModel = null;
+var curQty = [];
+
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function normData(o){
+  var ks=Object.keys(o), flat=true;
+  for(var i=0;i<ks.length;i++){ if(!Array.isArray(o[ks[i]])){ flat=false; break; } }
+  if(flat){ var w={}; w['环保手机报价']=o; return w; }
+  return o;
+}
+function loadData(){
+  try {
+    var s = localStorage.getItem(STORE_KEY);
+    if(s){ var o = JSON.parse(s); if(o && Object.keys(o).length) return normData(o); }
+  } catch(e){}
+  return clone(DEFAULT_DATA);
+}
+function saveData(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(DATA)); } catch(e){} }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function showToast(t){
+  var e=document.getElementById('toast'); e.textContent=t; e.classList.add('show');
+  clearTimeout(window.__tt); window.__tt=setTimeout(function(){ e.classList.remove('show'); },1800);
+}
+/* 前台只展示「废板-整机」这一档报价；其余成色档位仍保留在数据与后台中，随时可恢复 */
+var ONLY_GRADE = '废板-整机';
+function gradesOf(m){
+  var out=[], gs=(m&&m.grades)||[];
+  for(var i=0;i<gs.length;i++){ if(gs[i].name===ONLY_GRADE) out.push(gs[i]); }
+  if(!out.length && gs.length) out.push(gs[gs.length-1]);
+  return out;
+}
+function topPrice(m){ var p=0, g=gradesOf(m); for(var i=0;i<g.length;i++){ if(g[i].price>p) p=g[i].price; } return p; }
+function priceHtml(m){
+  var p=topPrice(m);
+  if(p>0) return p+' 元<span class="unit"> / 台</span>';
+  return '<span class="none">无</span>';
+}
+/* 列表统一使用简洁线稿图标，按品类切换 */
+var PHONE_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="#9aa0a6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+
+  '<rect x="6.6" y="2.4" width="10.8" height="19.2" rx="2.6"/>'+
+  '<path d="M10.4 5.1h3.2"/>'+
+  '<path d="M11.1 18.3h1.8"/></svg>';
+var CAMERA_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="#9aa0a6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+
+  '<path d="M3.2 8.4h3.1l1.7-2.3h8l1.7 2.3h3.1v10.4H3.2z"/>'+
+  '<circle cx="12" cy="13.4" r="3.3"/>'+
+  '<path d="M8.2 6.1h3"/></svg>';
+var LAPTOP_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="#9aa0a6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+
+  '<rect x="4.2" y="5.4" width="15.6" height="10.4" rx="1.8"/>'+
+  '<path d="M2.4 18.6h19.2"/></svg>';
+function icoFor(cat){
+  if(cat==='数码相机报价') return CAMERA_ICO;
+  if(cat==='笔记本报价') return LAPTOP_ICO;
+  return PHONE_ICO;
+}
+
+function renderCats(){
+  var box=document.getElementById('catTabs');
+  if(box){
+    var kids=box.children;
+    for(var i=0;i<kids.length;i++){
+      var c=kids[i].getAttribute('data-cat')||'';
+      kids[i].className='cat-tab'+(c===currentCat?' on':'');
+    }
+  }
+  var t=document.getElementById('listTitle');
+  if(t) t.textContent=currentCat;
+}
+function renderBrands(){
+  var box=document.getElementById('brandSide'), brands=Object.keys(DATA[currentCat]||{}), h='';
+  if(brands.indexOf(currentBrand)<0) currentBrand=brands[0];
+  for(var i=0;i<brands.length;i++) h += '<div class="brand-item '+(brands[i]===currentBrand?'on':'')+'" data-bi="'+i+'">'+esc(brands[i])+'</div>';
+  box.innerHTML=h;
+}
+function flatModels(){
+  var out=[], kw=(document.getElementById('searchInput').value||'').trim().toLowerCase();
+  var src=DATA[currentCat]||{}, brands=Object.keys(src);
+  for(var bi=0;bi<brands.length;bi++){
+    var b=brands[bi], arr=src[b]||[];
+    for(var mi=0;mi<arr.length;mi++){
+      var m=arr[mi];
+      if(kw && (b+m.name+(m.spec||'')).toLowerCase().indexOf(kw)<0) continue;
+      out.push({brand:b,index:mi,model:m});
+    }
+  }
+  return out;
+}
+function renderModels(){
+  var kw=(document.getElementById('searchInput').value||'').trim();
+  var box=document.getElementById('modelList'), src=DATA[currentCat]||{}, list, h='';
+  var unlocked = vipActive();
+  if(kw){ list=flatModels(); }
+  else { list=[]; var arr=src[currentBrand]||[]; for(var i=0;i<arr.length;i++) list.push({brand:currentBrand,index:i,model:arr[i]}); }
+  h += '<div class="group-title">'+(kw?'搜索结果':esc(currentBrand)+(/系列$/.test(currentBrand)?'':' 系列'))+'</div>';
+  if(!unlocked) h += '<div class="g-links"><span class="lb">VIP</span><span onclick="openVip()">开通 VIP 查看实时报价 &gt;</span></div>';
+  if(!list.length) h += '<div class="empty">'+(kw?'没有找到匹配的机型，换个关键词试试':'该品类还没有录入机型')+'</div>';
+  for(var k=0;k<list.length;k++){
+    var m=list[k].model, gl=gradesOf(m), gname=gl.length?gl[0].name:'回收价';
+    h += '<div class="model" data-mk="'+k+'">'+
+      '<div class="m-img">'+icoFor(currentCat)+'</div>'+
+      '<div class="m-info"><div class="m-name">'+esc(m.name)+'</div><div class="m-spec">'+esc(m.spec||'')+'</div></div>'+
+      '<div class="m-right"><div class="m-price">'+(unlocked? priceHtml(m) : '<span class="lock">VIP 可看</span>')+'</div>'+
+      '<div class="m-est">'+esc(gname)+'</div><button class="m-add" data-mk="'+k+'">查询</button></div></div>';
+  }
+  box.innerHTML=h; box.__list=list;
+  renderAlpha(list, box);
+}
+
+/* ---- 字母索引条 ---- */
+var PY_INIT = {'小':'X','红':'H','畅':'C','麦':'M','优':'Y','雷':'L','智':'Z','鼎':'D','荣':'R','拯':'Z','灵':'L','暗':'A','战':'Z','星':'X','天':'T','飞':'F','华':'H'};
+function alphaOf(name){
+  var c=(name||'').charAt(0);
+  if(/[a-zA-Z]/.test(c)) return c.toUpperCase();
+  if(PY_INIT[c]) return PY_INIT[c];
+  return '#';
+}
+function renderAlpha(list, box){
+  var bar=document.getElementById('alphaBar'); if(!bar) return;
+  var els=box.querySelectorAll('.model'), seen={}, order=[];
+  if(document.getElementById('searchInput').value.trim()){ bar.style.display='none'; bar.innerHTML=''; return; }
+  for(var i=0;i<els.length;i++){
+    var L=alphaOf(list[i].model.name);
+    els[i].setAttribute('data-lg', L);
+    if(!seen[L]){ seen[L]=1; order.push(L); }
+  }
+  if(order.length<2){ bar.style.display='none'; bar.innerHTML=''; return; }
+  order.sort(function(a,b){ if(a==='#') return 1; if(b==='#') return -1; return a<b?-1:1; });
+  var h='';
+  for(var j=0;j<order.length;j++) h+='<span data-lg="'+order[j]+'">'+order[j]+'</span>';
+  bar.innerHTML=h; bar.style.display='flex';
+  updateAlphaActive();
+}
+function updateAlphaActive(){
+  var bar=document.getElementById('alphaBar'), box=document.getElementById('modelList');
+  if(!bar || bar.style.display==='none') return;
+  var els=box.querySelectorAll('.model'); if(!els.length) return;
+  var bt=box.getBoundingClientRect().top, cur='';
+  for(var i=0;i<els.length;i++){
+    if(els[i].getBoundingClientRect().top-bt<=12) cur=els[i].getAttribute('data-lg'); else break;
+  }
+  var sp=bar.children;
+  for(var j=0;j<sp.length;j++) sp[j].className=(sp[j].getAttribute('data-lg')===cur)?'act':'';
+}
+
+/* 成色面板 */
+function openGrade(listIndex){
+  var list=document.getElementById('modelList').__list||[];
+  var it=list[listIndex]; if(!it) return;
+  curModel={brand:it.brand,index:it.index};
+  var m=DATA[currentCat][it.brand][it.index];
+  document.getElementById('gdTitle').textContent=m.name;
+  curQty=gradesOf(m).map(function(){ return 0; });
+  renderGrade(); showDrawer('gradeDrawer');
+}
+function renderGrade(){
+  if(!curModel) return;
+  var m=DATA[currentCat][curModel.brand][curModel.index], gs=gradesOf(m), h='';
+  for(var i=0;i<gs.length;i++){
+    var g=gs[i], priced=g.price>0, dis=priced?'':' disabled';
+    h += '<div class="grade"><div class="g-r1"><div class="g-name">'+esc(g.name)+'<i class="tip">?</i></div></div>'+
+      '<div class="g-r2"><div class="g-price">回收价：<b>'+(priced?g.price:'无')+'</b>'+(priced?' 元 / 台':'')+'</div>'+
+      '<div class="stepper"><button data-gd="'+i+'"'+dis+'>-</button><span class="num" id="qn'+i+'">'+curQty[i]+'</span>'+
+      '<button data-gu="'+i+'"'+dis+'>+</button></div></div></div>';
+  }
+  document.getElementById('gdList').innerHTML = h || '<div class="empty">该机型暂无成色报价</div>';
+}
+function submitSelected(){
+  if(!curModel){ showToast('请先选择机型'); return; }
+  var m=DATA[curModel.brand][curModel.index], gs=gradesOf(m), cnt=0, total=0, parts=[];
+  if(gs.length && !gs.some(function(g){ return g.price>0; })){ showToast('该机型暂未定价，请联系客服'); return; }
+  for(var i=0;i<gs.length;i++){
+    if(!(gs[i].price>0) && curQty[i]){ showToast('该机型暂未定价，请联系客服'); return; }
+  }
+  for(var i=0;i<gs.length;i++){
+    var q=curQty[i]; if(!q) continue;
+    cnt += q; total += q*gs[i].price;
+    parts.push(gs[i].name+'×'+q);
+  }
+  if(!cnt){ showToast('请先给成色档位加数量'); return; }
+  var d=new Date();
+  var os=readLS(ORD_KEY,[])||[];
+  os.push({
+    id:'S'+d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())+pad2(d.getHours())+pad2(d.getMinutes()),
+    time:d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+' '+pad2(d.getHours())+':'+pad2(d.getMinutes()),
+    model:m.name, grade:parts.join('、'), qty:cnt, total:total
+  });
+  writeLS(ORD_KEY, os);
+  for(var j=0;j<curQty.length;j++) curQty[j]=0;
+  renderGrade(); closeAll();
+  showToast('已提交回收单：共 '+cnt+' 台，预估 '+total+' 元');
+}
+
+/* 页面切换 */
+function setTab(id){
+  var ids=['tabHome','tabOrder','tabMine'];
+  for(var i=0;i<ids.length;i++){
+    var el=document.getElementById(ids[i]);
+    if(el) el.classList.toggle('on', ids[i]===id);
+  }
+}
+function showScreen(id){
+  var screens=['homeScreen','listScreen','mineScreen'];
+  for(var i=0;i<screens.length;i++){
+    var el=document.getElementById(screens[i]);
+    if(el) el.classList.toggle('hidden', screens[i]!==id);
+  }
+}
+function openList(focusSearch){
+  if(typeof focusSearch==='string'){ openCat(focusSearch); return; }
+  showScreen('listScreen'); setTab('tabHome');
+  renderCats(); renderBrands(); renderModels();
+  if(focusSearch===true){ document.getElementById('searchInput').focus(); }
+}
+function openCat(cat){
+  if(!DATA[cat]) { showToast('该品类报价暂未配置'); return; }
+  currentCat=cat;
+  var brands=Object.keys(DATA[cat]||{});
+  currentBrand=brands[0];
+  var si=document.getElementById('searchInput'); if(si) si.value='';
+  showScreen('listScreen'); setTab('tabHome');
+  renderCats(); renderBrands(); renderModels();
+}
+function openBrand(cat, brand){
+  if(!DATA[cat]) { showToast('该品类报价暂未配置'); return; }
+  var brands=Object.keys(DATA[cat]||{});
+  if(!brands.length){ showToast('该品类还没有录入机型'); return; }
+  currentCat=cat;
+  currentBrand=(brands.indexOf(brand)>=0)?brand:brands[0];
+  var si=document.getElementById('searchInput'); if(si) si.value='';
+  showScreen('listScreen'); setTab('tabHome');
+  renderCats(); renderBrands(); renderModels();
+  var ml=document.getElementById('modelList'); if(ml) ml.scrollTop=0;
+}
+function goHome(){ showScreen('homeScreen'); setTab('tabHome'); }
+function openMine(){ showScreen('mineScreen'); setTab('tabMine'); renderMine(); }
+function notReady(){ showToast('该品类报价暂未配置'); }
+
+/* 我的 */
+var ORD_KEY='recycle_orders_v1', ADDR_KEY='recycle_addr_v1';
+function readLS(k,def){ try{ var s=localStorage.getItem(k); return s?JSON.parse(s):def; }catch(e){ return def; } }
+function writeLS(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+function pad2(n){ return n<10 ? ('0'+n) : (''+n); }
+function maskPhone(p){ return String(p).replace(/^(\d{3})\d{4}(\d{4})$/,'$1****$2'); }
+
+function renderMine(){
+  var me=meUser(), a=readLS(ADDR_KEY,{})||{}, os=readLS(ORD_KEY,[])||[];
+  document.getElementById('mineName').textContent = me ? (me.name||'用户') : '未登录';
+  document.getElementById('minePhone').textContent = me ? (maskPhone(me.phone)+' · 编码 '+me.code) : '点击登录或注册账号';
+  var amt=0; for(var i=0;i<os.length;i++) amt += os[i].total||0;
+  document.getElementById('stOrders').textContent = os.length;
+  document.getElementById('stPending').textContent = os.length;
+  document.getElementById('stAmount').textContent = amt;
+  document.getElementById('miOrderHint').textContent = os.length ? (os.length+' 单') : '暂无';
+  document.getElementById('miAddrHint').textContent = a.addr ? '已填写' : '未填写';
+  var c=vipCfg(), hintEl=document.getElementById('miVipHint');
+  if(hintEl){
+    if(!c.enabled){ hintEl.textContent='免费查看'; hintEl.classList.remove('vip-on'); }
+    else if(vipActive()){ hintEl.textContent = (me&&me.vip&&me.vip.expire) ? ('至 '+me.vip.expire) : '已开通'; hintEl.classList.add('vip-on'); }
+    else { hintEl.textContent='未开通'; hintEl.classList.add('vip-on'); }
+  }
+}
+function onAccountClick(){ openAuth(); }
+function openOrders(){
+  var os=readLS(ORD_KEY,[])||[], box=document.getElementById('ordersBody'), h='';
+  if(!os.length){
+    box.innerHTML='<div class="empty">还没有回收单，去首页估个价吧</div>';
+    showDrawer('ordersDrawer'); return;
+  }
+  for(var i=os.length-1;i>=0;i--){
+    var o=os[i];
+    h += '<div class="od"><div class="od-top"><span class="od-id">单号 '+esc(o.id)+'</span><span class="od-time">'+esc(o.time)+'</span></div>'+
+      '<div class="od-mid">'+esc(o.model)+' · '+esc(o.grade)+' × '+o.qty+' 台</div>'+
+      '<div class="od-bot">预估 '+o.total+' 元 · 待取件</div></div>';
+  }
+  box.innerHTML=h; showDrawer('ordersDrawer');
+}
+function openAddress(){
+  var a=readLS(ADDR_KEY,{})||{};
+  document.getElementById('adName').value=a.name||'';
+  document.getElementById('adPhone').value=a.phone||'';
+  document.getElementById('adAddr').value=a.addr||'';
+  showDrawer('addrDrawer');
+}
+function saveAddress(){
+  var n=(document.getElementById('adName').value||'').trim();
+  var p=(document.getElementById('adPhone').value||'').trim();
+  var ad=(document.getElementById('adAddr').value||'').trim();
+  if(!n){ showToast('请填写联系人'); return; }
+  if(!/^\d{11}$/.test(p)){ showToast('手机号请填 11 位数字'); return; }
+  if(!ad){ showToast('请填写详细地址'); return; }
+  writeLS(ADDR_KEY,{name:n,phone:p,addr:ad});
+  closeAll(); renderMine(); showToast('地址已保存');
+}
+function showText(title,html){
+  document.getElementById('textTitle').textContent=title;
+  document.getElementById('textBody').innerHTML=html;
+  showDrawer('textDrawer');
+}
+function openFaq(){
+  showText('常见问题',
+    '<div class="faq"><b>1. 页面报价是最终成交价吗？</b><p>页面显示的是成色参考价，最终以当面质检结果为准，差价会在质检时说明。</p>'+
+    '<b>2. 提交回收单后怎么取件？</b><p>提交后门店会联系你确认时间和方式，可上门取件，也可自行到店。</p>'+
+    '<b>3. 价格多久更新一次？</b><p>以后台报价表为准，前台刷新页面即显示最新价格。</p>'+
+    '<b>4. 哪些机器不回收？</b><p>来源不明、带账号锁、主板严重变形或进水的机器，需当面确认后才能定价。</p></div>');
+}
+function openAbout(){
+  var s=svcCfg();
+  showText('关于我们',
+    '<div class="faq"><b>源点回收</b><p>提供手机、数码相机、笔记本等数码设备的成色估价与回收服务，价格透明、当面质检、当面结算。</p>'+
+    '<b>营业时间</b><p>'+esc(s.hours || '每天 9:00 - 21:00')+'</p>'+
+    '<b>服务方式</b><p>上门取件 + 门店回收</p></div>');
+}
+var SERVICE_KEY='recycle_service_v1';
+function svcCfg(){ var s=readLS(SERVICE_KEY,null); return (s&&typeof s==='object')?s:{}; }
+function contactService(){
+  var s=svcCfg(), rows='';
+  if(s.phone) rows += '<b>客服电话</b><p><a class="svc-tel" href="tel:'+esc(s.phone)+'">'+esc(s.phone)+'</a></p>';
+  if(s.wechat) rows += '<b>客服微信</b><p>'+esc(s.wechat)+'</p>';
+  if(s.hours) rows += '<b>服务时间</b><p>'+esc(s.hours)+'</p>';
+  if(s.addr) rows += '<b>门店地址</b><p>'+esc(s.addr)+'</p>';
+  if(!rows) rows = '<b>联系客服</b><p>客服联系方式暂未填写，可先到门店当面咨询，或稍后再试。</p>';
+  showText('联系客服','<div class="faq">'+rows+'</div>');
+}
+
+/* 账号与 VIP */
+var VIP_CFG_KEY='recycle_vip_cfg_v1', USERS_KEY='recycle_users_v1', SESSION_KEY='recycle_me_v1';
+function vipCfg(){
+  var c=readLS(VIP_CFG_KEY,null);
+  if(!c||typeof c!=='object') return {enabled:true};
+  return c;
+}
+function usersAll(){ var a=readLS(USERS_KEY,null); return Array.isArray(a)?a:[]; }
+function usersSave(a){ writeLS(USERS_KEY,a); }
+function session(){ var s=readLS(SESSION_KEY,null); return (s&&s.code)?s:null; }
+function meUser(){
+  var s=session(); if(!s) return null;
+  var list=usersAll();
+  for(var i=0;i<list.length;i++){ if(list[i].code===s.code) return list[i]; }
+  return null;
+}
+function vipExpired(exp){ if(!exp) return false; return new Date(exp+'T23:59:59').getTime() < Date.now(); }
+function vipActive(){
+  var c=vipCfg();
+  if(!c.enabled) return true;
+  var u=meUser();
+  if(!u||!u.vip||!u.vip.on) return false;
+  return !vipExpired(u.vip.expire);
+}
+function newUserCode(){
+  var s='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', list=usersAll(), code='';
+  do{
+    code='U';
+    for(var i=0;i<6;i++) code += s.charAt(Math.floor(Math.random()*s.length));
+  }while(list.some(function(x){ return x.code===code; }));
+  return code;
+}
+function openAuth(){ renderAuth(); showDrawer('authDrawer'); }
+function renderAuth(){
+  var u=meUser(), box=document.getElementById('authState'), form=document.getElementById('authForm'), out=document.getElementById('authOut');
+  if(u){
+    box.innerHTML='<b>'+esc(u.name||'用户')+'</b>'+maskPhone(u.phone)+'<br>账号编码：'+esc(u.code)+
+      '<br>'+(u.vip&&u.vip.on ? ('会员：已开通'+(u.vip.expire? '，至 '+esc(u.vip.expire):'，长期')) : '会员：未开通');
+    form.style.display='none'; out.style.display='block';
+  }else{
+    box.innerHTML='<b>未登录</b>注册后会自动生成一个专属编码，把编码发给商家即可开通会员。';
+    form.style.display='block'; out.style.display='none';
+  }
+}
+function authRegister(){
+  var p=(document.getElementById('authPhone').value||'').trim();
+  var pw=(document.getElementById('authPwd').value||'').trim();
+  var n=(document.getElementById('authName').value||'').trim();
+  if(!/^\d{11}$/.test(p)){ showToast('手机号请填 11 位数字'); return; }
+  if(pw.length<4){ showToast('密码至少 4 位'); return; }
+  var list=usersAll();
+  for(var i=0;i<list.length;i++){ if(list[i].phone===p){ showToast('该手机号已注册，请直接登录'); return; } }
+  var u={code:newUserCode(), phone:p, pwd:pw, name:(n||('用户'+p.slice(-4))), created:Date.now(), vip:{on:false, expire:''}};
+  list.push(u); usersSave(list);
+  writeLS(SESSION_KEY,{code:u.code});
+  closeAll(); renderMine(); renderModels();
+  showToast('注册成功，你的编码：'+u.code);
+}
+function authLogin(){
+  var p=(document.getElementById('authPhone').value||'').trim();
+  var pw=(document.getElementById('authPwd').value||'').trim();
+  if(!p||!pw){ showToast('请输入手机号和密码'); return; }
+  var list=usersAll();
+  for(var i=0;i<list.length;i++){
+    if(list[i].phone===p){
+      if(String(list[i].pwd)!==pw){ showToast('密码不对'); return; }
+      writeLS(SESSION_KEY,{code:list[i].code});
+      closeAll(); renderMine(); renderModels();
+      showToast('登录成功');
+      return;
+    }
+  }
+  showToast('没有这个账号，先点注册');
+}
+function authLogout(){
+  try{ localStorage.removeItem(SESSION_KEY); }catch(e){}
+  closeAll(); renderMine(); renderModels();
+  showToast('已退出登录');
+}
+function openVip(){ renderVipState(); showDrawer('vipDrawer'); }
+function renderVipState(){
+  var c=vipCfg(), u=meUser(), box=document.getElementById('vipState'), act=document.getElementById('vipActions'), h='', a='';
+  if(!u){
+    h='<b>未登录</b>注册/登录账号后，商家可以按你的编码开通会员。';
+    a='<button class="save" onclick="closeAll();openAuth()">登录 / 注册账号</button>';
+  }else if(!c.enabled){
+    h='<b>当前无需 VIP</b>账号 '+esc(u.code)+'，报价对所有人开放，直接看就行。';
+    a='<button class="save" onclick="vipCopy(\''+u.code+'\')">复制我的编码</button>';
+  }else if(vipActive()){
+    h='<b>会员已开通</b>账号 '+esc(u.code)+(u.vip.expire? '，有效期至 '+esc(u.vip.expire) : '，长期有效')+'。';
+    a='<button class="save" onclick="vipCopy(\''+u.code+'\')">复制我的编码</button>';
+  }else{
+    h='<b>会员未开通</b>账号 '+esc(u.code)+'，把编码发给商家，后台开通后刷新本页即可看到报价。';
+    a='<button class="save" onclick="vipCopy(\''+u.code+'\')">复制我的编码</button>';
+  }
+  box.innerHTML=h; act.innerHTML=a;
+}
+function vipCopy(s){
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(s); }
+    showToast('已复制：'+s);
+  }catch(e){ showToast('你的编码：'+s); }
+}
+
+/* 抽屉 */
+function showDrawer(id){
+  document.querySelectorAll('.drawer').forEach(function(d){ d.classList.remove('show'); });
+  document.getElementById('mask').classList.add('show');
+  document.getElementById(id).classList.add('show');
+}
+function closeAll(){
+  document.getElementById('mask').classList.remove('show');
+  document.querySelectorAll('.drawer').forEach(function(d){ d.classList.remove('show'); });
+}
+
+/* 报价同步：仅导入后台导出的报价表 */
+function importSync(inp){
+  var f=inp.files&&inp.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var o=JSON.parse(r.result);
+      if(!o||typeof o!=='object'||!Object.keys(o).length) throw 0;
+      for(var b in o){ if(!Array.isArray(o[b])) throw 0; }
+      DATA=o; currentBrand=Object.keys(DATA)[0]; saveData();
+      renderBrands(); renderModels();
+      var n=0; for(var b2 in DATA) n+=DATA[b2].length;
+      document.getElementById('syncInfo').textContent='同步成功：'+Object.keys(DATA).length+' 个系列，'+n+' 个机型报价已更新。';
+      showToast('报价已更新');
+    }catch(e){ showToast('文件不对，请用后台导出的报价表 JSON'); }
+    inp.value='';
+  };
+  r.readAsText(f);
+}
+
+/* 事件 */
+document.getElementById('brandSide').addEventListener('click', function(e){
+  var t=e.target.closest('[data-bi]'); if(!t) return;
+  var bl=Object.keys(DATA[currentCat]||{});
+  currentBrand=bl[parseInt(t.getAttribute('data-bi'),10)];
+  document.getElementById('searchInput').value='';
+  renderBrands(); renderModels();
+});
+document.getElementById('modelList').addEventListener('click', function(e){
+  var t=e.target.closest('[data-mk]'); if(!t) return;
+  if(!vipActive()){ openVip(); return; }
+  openGrade(parseInt(t.getAttribute('data-mk'),10));
+});
+document.getElementById('alphaBar').addEventListener('click', function(e){
+  var L=e.target.getAttribute && e.target.getAttribute('data-lg'); if(!L) return;
+  var box=document.getElementById('modelList');
+  var el=box.querySelector('.model[data-lg="'+L+'"]'); if(!el) return;
+  var top=el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+  box.scrollTop = Math.max(0, top-4);
+  updateAlphaActive();
+});
+document.getElementById('modelList').addEventListener('scroll', updateAlphaActive);
+document.getElementById('gdList').addEventListener('click', function(e){
+  if(e.target.hasAttribute('data-gd')){
+    var i=parseInt(e.target.getAttribute('data-gd'),10);
+    if(curQty[i]>0){ curQty[i]--; document.getElementById('qn'+i).textContent=curQty[i]; }
+  } else if(e.target.hasAttribute('data-gu')){
+    var j=parseInt(e.target.getAttribute('data-gu'),10);
+    curQty[j]++; document.getElementById('qn'+j).textContent=curQty[j];
+  }
+});
+document.getElementById('mask').addEventListener('click', closeAll);
+if(window.location.hash==='#sync') showDrawer('syncDrawer');
+
+renderBrands(); renderModels();
+</script>
+
+</body>
+</html>
