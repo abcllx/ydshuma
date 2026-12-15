@@ -54,7 +54,10 @@ button { font-family:inherit; }
 .alpha-bar span:hover { color:#1a1a1a; }
 .group-title { font-size:13px; font-weight:800; color:#1a1a1a; padding:16px 2px 6px; letter-spacing:1px; }
 .model { display:flex; align-items:center; padding:13px 2px; border-bottom:1px solid #f4f5f7; }
-.m-img { flex:0 0 44px; height:44px; border-radius:12px; margin-right:12px; display:flex; align-items:center; justify-content:center; background:#f4f5f7; color:#5a6067; }
+.m-img img { width:100%; height:100%; object-fit:contain; border-radius:12px; background:#fff; }
+.gd-photo { text-align:center; padding:6px 0 10px; }
+.gd-photo img { max-width:132px; max-height:132px; object-fit:contain; }
+.m-img { flex:0 0 52px; height:52px; border-radius:12px; margin-right:12px; display:flex; align-items:center; justify-content:center; background:#f4f5f7; color:#5a6067; }
 .m-img svg { width:21px; height:21px; }
 .m-info { flex:1; min-width:0; }
 .m-name { font-size:14px; color:#1a1a1a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -713,6 +716,17 @@ var CAMERA_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="#9aa0a6" stroke-w
 var LAPTOP_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="#9aa0a6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+
   '<rect x="4.2" y="5.4" width="15.6" height="10.4" rx="1.8"/>'+
   '<path d="M2.4 18.6h19.2"/></svg>';
+/* 机型照片：列表用压缩缩略图，成色面板用原图；加载失败先回退原图，再回退线稿图标 */
+function thumbOf(u){
+  return 'https://images.weserv.nl/?url=' + encodeURIComponent(u) + '&w=180&h=180&fit=contain&output=webp&q=75&il';
+}
+function mImgHtml(m, cat){
+  if(m && m.img){
+    return '<img src="'+esc(thumbOf(m.img))+'" alt="" loading="lazy" decoding="async" data-big="'+esc(m.img)+'"'+
+      ' onerror="if(this.dataset.big){this.src=this.dataset.big;delete this.dataset.big}else{this.parentNode.innerHTML=icoFor(\''+cat+'\')}">';
+  }
+  return icoFor(cat);
+}
 function icoFor(cat){
   if(cat==='数码相机报价') return CAMERA_ICO;
   if(cat==='笔记本报价') return LAPTOP_ICO;
@@ -778,7 +792,7 @@ function renderModels(){
     if(lg) gname = (gl.length>1 ? lg.name+' 起 · '+gl.length+' 档' : lg.name);
     var chip = (kw && m.name.indexOf(list[k].brand)!==0) ? '<span class="m-brand">'+esc(list[k].brand)+'</span>' : '';
     h += '<div class="model" data-mk="'+k+'">'+
-      '<div class="m-img">'+icoFor(currentCat)+'</div>'+
+      '<div class="m-img">'+mImgHtml(m,currentCat)+'</div>'+
       '<div class="m-info"><div class="m-name">'+chip+esc(m.name)+'</div><div class="m-spec">'+esc(m.spec||'')+'</div></div>'+
       '<div class="m-right"><div class="m-price">'+(unlocked? priceHtml(m) : '<span class="lock">VIP 可看</span>')+'</div>'+
       '<div class="m-est">'+esc(gname)+'</div><button class="m-add" data-mk="'+k+'">查询</button></div></div>';
@@ -836,6 +850,7 @@ function openGrade(listIndex){
 function renderGrade(){
   if(!curModel) return;
   var m=DATA[currentCat][curModel.brand][curModel.index], gs=gradesOf(m), h='';
+  if(m.img) h += '<div class="gd-photo"><img src="'+esc(m.img)+'" alt="" onerror="this.style.display=\'none\'"></div>';
   for(var i=0;i<gs.length;i++){
     var g=gs[i], priced=g.price>0, dis=priced?'':' disabled';
     h += '<div class="grade"><div class="g-r1"><div class="g-name">'+esc(g.name)+'<i class="tip">?</i></div></div>'+
