@@ -323,26 +323,28 @@ body { background:#fbf6f1 !important; }
 .nb-main { font-size:12.5px; color:#3b3230; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; transition:opacity .28s; }
 .nb-sub { font-size:11px; color:#e08a4a; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; transition:opacity .28s; }
 .nb-arr { color:#e8b9a8; font-size:16px; line-height:1; flex:0 0 auto; }
-/* 公告中心弹层 */
-.nmask { position:fixed; inset:0; background:rgba(0,0,0,.42); opacity:0; pointer-events:none; transition:.22s; z-index:65; }
-.nmask.show { opacity:1; pointer-events:auto; }
-.nmodal { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%) scale(.96); width:86%; max-width:360px; max-height:70vh;
-  background:#fff; border-radius:18px; z-index:66; opacity:0; pointer-events:none; transition:.22s; display:flex; flex-direction:column; overflow:hidden; }
-.nmodal.show { opacity:1; pointer-events:auto; transform:translate(-50%,-50%) scale(1); }
-.nm-head { display:flex; align-items:center; padding:15px 16px 11px; }
-.nm-head b { flex:1; font-size:15.5px; color:#2f2118; }
-.nm-close { font-size:14px; color:#b5b5b5; padding:2px 4px; }
-.nm-list { overflow-y:auto; padding:0 16px 14px; }
-.nm-item { display:flex; gap:10px; padding:11px 0; border-bottom:1px solid #f6f1ec; }
-.nm-item:last-child { border-bottom:none; }
-.nm-dot { width:7px; height:7px; border-radius:50%; background:#f0824f; margin-top:6px; flex:0 0 auto; }
-.nm-c { flex:1; min-width:0; }
-.nm-t { font-size:13px; color:#3b3230; font-weight:600; }
-.nm-s { font-size:11.5px; color:#e08a4a; margin-top:3px; }
-.nm-time { font-size:10.5px; color:#b9b0a8; margin-top:4px; }
 /* 头像 */
 .mine-ava { background:#f4f1ee !important; overflow:hidden; }
 .mine-ava img { width:34px; height:34px; object-fit:contain; display:block; }
+
+/* 公告中心整页 */
+.nt-body { flex:1 1 auto; overflow-y:auto; padding:16px 12px 26px; background:#f2f3f5; }
+.nt-body::-webkit-scrollbar { display:none; }
+.nt-item { margin-bottom:18px; }
+.nt-date { text-align:center; font-size:12.5px; color:#8a9099; margin-bottom:9px; letter-spacing:.3px; }
+.nt-card { background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,.05); }
+.nt-banner { height:92px; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:32px;
+  letter-spacing:5px; font-style:italic; background:linear-gradient(135deg,#e01f1f 0%,#c11212 100%);
+  text-shadow:0 2px 7px rgba(0,0,0,.22); }
+.nt-banner.sm { font-size:25px; letter-spacing:3px; }
+.nt-banner.xs { font-size:21px; letter-spacing:1px; font-style:normal; }
+.nt-inner { padding:14px 15px 16px; }
+.nt-title { font-size:15px; font-weight:700; color:#1a1a1a; line-height:1.45; }
+.nt-text { font-size:13px; color:#5f6469; line-height:1.7; margin-top:8px; white-space:pre-wrap;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.nt-card.open .nt-text { display:block; -webkit-line-clamp:unset; }
+.nt-more { font-size:11.5px; color:#c39a84; margin-top:9px; }
+.nt-empty { text-align:center; color:#9aa0a6; font-size:13px; padding:60px 0; }
 </style>
 </head>
 <body>
@@ -402,8 +404,8 @@ body { background:#fbf6f1 !important; }
     <div class="notice-bar" onclick="openNotice()">
       <div class="nb-tag"><svg viewBox="0 0 24 24"><path d="M3.6 9.4v5.2h3.2l7.2 4.2V5.2L6.8 9.4H3.6z"/><path d="M17.6 8.4a5.2 5.2 0 010 7.2"/></svg><b>公告</b></div>
       <div class="nb-body">
-        <div class="nb-main" id="nbMain">长沙岳麓 李先生 高价变现</div>
-        <div class="nb-sub" id="nbSub">回收款 3,180 元 · 12 分钟前</div>
+        <div class="nb-main" id="nbMain">上门回收 · 到店回收 正常服务</div>
+        <div class="nb-sub" id="nbSub">2026-12-16 09:30 · 点击查看</div>
       </div>
       <span class="nb-arr">›</span>
     </div>
@@ -619,6 +621,19 @@ body { background:#fbf6f1 !important; }
       </div>
     </div>
   </div>
+</div>
+
+
+<!-- 公告中心 -->
+<div class="screen hidden" id="noticeScreen">
+  <div class="header">
+    <div class="hd-row">
+      <div class="hd-back" onclick="showScreen('mineScreen')">‹</div>
+      <div class="title">公告中心</div>
+      <div style="width:30px"></div>
+    </div>
+  </div>
+  <div class="nt-body" id="noticeBody"></div>
 </div>
 
 <!-- 回收车 -->
@@ -978,7 +993,7 @@ function setTab(id){
   }
 }
 function showScreen(id){
-  var screens=['homeScreen','listScreen','mineScreen','cartScreen'];
+  var screens=['homeScreen','listScreen','mineScreen','cartScreen','noticeScreen'];
   for(var i=0;i<screens.length;i++){
     var el=document.getElementById(screens[i]);
     if(el) el.classList.toggle('hidden', screens[i]!==id);
@@ -1267,6 +1282,11 @@ function applyRemote(o){
   if(!o||typeof o!=='object') return false;
   if(o.service&&typeof o.service==='object') REMOTE_SVC=o.service;
   if(o.vip&&typeof o.vip==='object') REMOTE_VIP=o.vip;
+  if(o.notices && o.notices.length){
+    NOTICES = o.notices;
+    nbIdx = 0; nbPaint(0);
+    if(!document.getElementById('noticeScreen').classList.contains('hidden')) renderNoticePage();
+  }
   var d=(o.data&&validData(o.data))?o.data:o;
   if(!validData(d)) return false;
   DATA=d; CATS=Object.keys(DATA);
@@ -1590,62 +1610,78 @@ function shPick(t){
 
 /* 入口卡图片已直接写在 HTML 中 */
 
-/* 公告：成交播报 + 活动 */
+/* 公告：默认文案，后台发布后以 data.json 里的 notices 为准 */
 var NOTICES = [
-  { t:'长沙岳麓 李先生 高价变现', s:'回收款 3,180 元', ago:'12 分钟前' },
-  { t:'长沙雨花 周女士 华为旗舰出手', s:'回收款 2,450 元', ago:'26 分钟前' },
-  { t:'株洲天元 陈先生 小米旗舰出手', s:'回收款 1,890 元', ago:'41 分钟前' },
-  { t:'湘潭岳塘 刘女士 笔记本出手', s:'回收款 1,120 元', ago:'1 小时前' },
-  { t:'长沙芙蓉 王先生 单反套机出手', s:'回收款 5,600 元', ago:'2 小时前' },
-  { t:'岳阳楼区 黄女士 三星旗舰出手', s:'回收款 1,460 元', ago:'3 小时前' },
-  { t:'长沙全城 上门/到店 当面质检', s:'验机后当场打款', ago:'长期有效' }
+  { time:'2026-12-16 09:30', banner:'重要通知', title:'上门回收 · 到店回收 正常服务',
+    body:'长沙全城可约上门取件，最快 1 小时到家；到店回收随到随收。验机确认成色后当场打款，不满意可当场取消交易。' },
+  { time:'2026-12-15 18:00', banner:'报价升级', title:'新机靓机 支持按成色分档报价',
+    body:'准新机、靓机按成色分档估价，最高按 8 折收。页面价格为参考价，最终以后台报价表与当面质检结果为准，刷新页面即显示最新价。' },
+  { time:'2026-12-15 10:20', banner:'安全承诺', title:'隐私数据 当面清除不留存',
+    body:'回收前请先退出账号、关闭查找与锁屏密码；我们当面恢复出厂设置并清除数据，全程可监督，处理后不保留任何资料。' },
+  { time:'2026-12-14 16:40', banner:'品类上新', title:'数码相机 · 笔记本 均已支持估价',
+    body:'单反、微单、镜头、无人机，以及轻薄本、游戏本都已上线报价，按品牌型号直接查价；平板与手表报价整理中，上线后会在这里公告。' },
+  { time:'2026-12-14 09:00', banner:'服务时间', title:'客服在线 每天 9:00-21:00',
+    body:'非服务时间可在页面提交回收单，次日优先联系；急事可加客服微信留言，看到会第一时间回复。' }
 ];
 var nbIdx = 0, nbTimer = null;
+
+function ntList(){ return (NOTICES || []).filter(function(n){ return n && n.title; }); }
+
 function nbPaint(i){
-  var a = document.getElementById('nbMain'), b = document.getElementById('nbSub');
-  if(!a || !b) return;
-  a.style.opacity = 0; b.style.opacity = 0;
+  var arr = ntList(); if(!arr.length) return;
+  var a1 = document.getElementById('nbMain'), b1 = document.getElementById('nbSub');
+  if(!a1 || !b1) return;
+  a1.style.opacity = 0; b1.style.opacity = 0;
   setTimeout(function(){
-    a.textContent = NOTICES[i].t;
-    b.textContent = NOTICES[i].s + ' · ' + NOTICES[i].ago;
-    a.style.opacity = 1; b.style.opacity = 1;
+    a1.textContent = arr[i % arr.length].title;
+    b1.textContent = (arr[i % arr.length].time || '') + ' · 点击查看';
+    a1.style.opacity = 1; b1.style.opacity = 1;
   }, 240);
 }
 function nbStart(){
   if(nbTimer) return;
   nbTimer = setInterval(function(){
-    nbIdx = (nbIdx + 1) % NOTICES.length;
+    var n = ntList().length; if(n < 2) return;
+    nbIdx = (nbIdx + 1) % n;
     nbPaint(nbIdx);
-  }, 3600);
+  }, 4200);
+}
+function renderNoticePage(){
+  var box = document.getElementById('noticeBody'); if(!box) return;
+  var arr = ntList();
+  if(!arr.length){ box.innerHTML = '<div class="nt-empty">暂无公告</div>'; return; }
+  box.innerHTML = arr.map(function(n, i){
+    var t = String(n.banner || '公告');
+    var cls = t.length <= 4 ? '' : (t.length <= 6 ? ' sm' : ' xs');
+    return '<div class="nt-item">' +
+      '<div class="nt-date">' + esc(n.time || '') + '</div>' +
+      '<div class="nt-card" onclick="ntToggle(this)">' +
+        '<div class="nt-banner' + cls + '">' + esc(t) + '</div>' +
+        '<div class="nt-inner">' +
+          '<div class="nt-title">' + esc(n.title || '') + '</div>' +
+          '<div class="nt-text">' + esc(n.body || '') + '</div>' +
+          '<div class="nt-more">点击展开全文</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+function ntToggle(el){
+  if(!el) return;
+  el.classList.toggle('open');
+  var m = el.querySelector('.nt-more');
+  if(m) m.textContent = el.classList.contains('open') ? '收起' : '点击展开全文';
 }
 function openNotice(){
-  var list = document.getElementById('noticeList');
-  if(list){
-    list.innerHTML = NOTICES.map(function(n){
-      return '<div class="nm-item"><span class="nm-dot"></span><div class="nm-c">' +
-        '<div class="nm-t">' + esc(n.t) + '</div>' +
-        '<div class="nm-s">' + esc(n.s) + '</div>' +
-        '<div class="nm-time">' + esc(n.ago) + '</div></div></div>';
-    }).join('');
-  }
-  var m = document.getElementById('noticeModal'), k = document.getElementById('noticeMask');
-  if(m) m.classList.add('show');
-  if(k) k.classList.add('show');
+  setTab('tabMine');
+  renderNoticePage();
+  showScreen('noticeScreen');
+  var b = document.getElementById('noticeBody'); if(b) b.scrollTop = 0;
 }
-function closeNotice(){
-  var m = document.getElementById('noticeModal'), k = document.getElementById('noticeMask');
-  if(m) m.classList.remove('show');
-  if(k) k.classList.remove('show');
-}
-try{ nbStart(); nbPaint(0); }catch(e){}
+
 
 </script>
 
 
-<div class="nmask" id="noticeMask" onclick="closeNotice()"></div>
-<div class="nmodal" id="noticeModal">
-  <div class="nm-head"><b>公告中心</b><span class="nm-close" onclick="closeNotice()">✕</span></div>
-  <div class="nm-list" id="noticeList"></div>
-</div>
 </body>
 </html>
