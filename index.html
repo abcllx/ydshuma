@@ -49,6 +49,15 @@ button { font-family:inherit; }
 .model-list::-webkit-scrollbar{ display:none; }
 /* 字母索引条 */
 .group-title { font-size:12.5px; font-weight:800; color:#e2570b; padding:16px 2px 8px; letter-spacing:1px; position:sticky; top:0; background:#fff; z-index:2; }
+.search { position:relative; }
+.search-hist { position:absolute; left:0; right:0; top:calc(100% + 8px); background:#fff; border-radius:14px; box-shadow:0 12px 30px rgba(150,110,70,.18); padding:11px 13px 12px; display:none; z-index:30; text-align:left; }
+.search-hist.show { display:block; }
+.search-hist .sh-hd { display:flex; align-items:center; justify-content:space-between; font-size:11.5px; color:#b3a79c; margin-bottom:9px; letter-spacing:.3px; }
+.search-hist .sh-clear { color:#e2570b; font-size:11.5px; cursor:pointer; padding:2px 2px; }
+.search-hist .sh-tags { display:flex; flex-wrap:wrap; gap:8px; }
+.search-hist .sh-tag { max-width:100%; background:#faf7f4; color:#5d5148; font-size:12.5px; padding:7px 13px; border-radius:13px; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.search-hist .sh-tag:active { background:#fdeee3; color:#e2570b; }
+.search-hist .sh-empty { font-size:12px; color:#c0b6ac; padding:2px 0 4px; }
 .model { display:flex; align-items:center; padding:15px 2px; border-bottom:1px solid #f4f5f7; }
 .m-img img { width:100%; height:100%; object-fit:contain; border-radius:14px; background:#fff; }
 .gd-photo { text-align:center; padding:6px 0 10px; }
@@ -470,6 +479,7 @@ body { background:#fbf6f1 !important; }
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.4"/><path d="M15.6 15.6L20 20"/></svg>
       <input id="searchInput" placeholder="搜索品牌 / 型号，快速查价" oninput="renderModels(); syncSearchClear();">
       <span class="s-clear" id="searchClear" onclick="clearSearch()">×</span>
+      <div class="search-hist" id="searchHist"></div>
     </div>
     <div class="cat-tabs" id="catTabs">
       <div class="cat-tab on" data-cat="环保手机报价" onclick="openCat('环保手机报价')">环保手机报价</div>
@@ -730,9 +740,13 @@ function icoFor(cat){
 
 /* 首页展示但暂无机型的品牌（点进去为空列表，可后续补机型） */
 var EXTRA_BRANDS = {'环保手机报价':['realme','一加','魅族','努比亚','中兴','摩托罗拉','诺基亚','索尼','Pixel','ROG']};
+/* 冷门品牌挪到品牌栏最下面 */
+var BRAND_TAIL = ['360','8848'];
 function brandList(cat){
-  var real=Object.keys(DATA[cat]||{}), ex=EXTRA_BRANDS[cat]||[], out=real.slice();
-  for(var i=0;i<ex.length;i++){ if(out.indexOf(ex[i])<0) out.push(ex[i]); }
+  var real=Object.keys(DATA[cat]||{}), ex=EXTRA_BRANDS[cat]||[], out=[], i;
+  for(i=0;i<real.length;i++){ if(BRAND_TAIL.indexOf(real[i])<0) out.push(real[i]); }
+  for(i=0;i<ex.length;i++){ if(out.indexOf(ex[i])<0 && BRAND_TAIL.indexOf(ex[i])<0) out.push(ex[i]); }
+  for(i=0;i<real.length;i++){ if(BRAND_TAIL.indexOf(real[i])>=0) out.push(real[i]); }
   return out;
 }
 function renderCats(){
@@ -834,6 +848,10 @@ function updateAlphaActive(){
 function openGrade(listIndex){
   var list=document.getElementById('modelList').__list||[];
   var it=list[listIndex]; if(!it) return;
+  try{
+    var kwv=(document.getElementById('searchInput').value||'').trim();
+    if(kwv) shAdd(kwv);
+  }catch(e){}
   curModel={brand:it.brand,index:it.index};
   var m=DATA[currentCat][it.brand][it.index];
   document.getElementById('gdTitle').textContent=m.name;
@@ -1370,6 +1388,54 @@ if(window.location.hash==='#sync') showDrawer('syncDrawer');
 
 renderBrands(); renderModels(); syncSearchClear();
 pullPrices();
+
+/* ===== 搜索历史 ===== */
+var SH_KEY = 'yd_search_hist_v1';
+function shLoad(){ try{ var a=JSON.parse(localStorage.getItem(SH_KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function shSave(a){ try{ localStorage.setItem(SH_KEY, JSON.stringify(a.slice(0,10))); }catch(e){} }
+function shAdd(t){
+  t=(t||'').replace(/\s+/g,' ').trim(); if(!t||t.length>30) return;
+  var a=shLoad().filter(function(x){ return x!==t; });
+  a.unshift(t); shSave(a); shRender();
+}
+function shDel(t){
+  shSave(shLoad().filter(function(x){ return x!==t; })); shRender();
+}
+function shClearAll(){ try{ localStorage.removeItem(SH_KEY); }catch(e){} shRender(); }
+function shRender(){
+  var box=document.getElementById('searchHist'); if(!box) return;
+  var a=shLoad();
+  if(!a.length){ box.innerHTML='<div class="sh-hd"><span>搜索历史</span></div><div class="sh-empty">暂无搜索记录，搜过的型号会记在这里</div>'; return; }
+  var h='<div class="sh-hd"><span>搜索历史</span><span class="sh-clear" onclick="shClearAll()">清空</span></div><div class="sh-tags">';
+  for(var i=0;i<a.length;i++){
+    h += '<span class="sh-tag" data-t="'+esc(a[i])+'">'+esc(a[i])+'</span>';
+  }
+  h += '</div>';
+  box.innerHTML=h;
+}
+function shShow(){ var b=document.getElementById('searchHist'); if(!b) return; shRender(); b.className='search-hist show'; }
+function shHide(){ var b=document.getElementById('searchHist'); if(b) b.className='search-hist'; }
+function shPick(t){
+  var si=document.getElementById('searchInput'); if(!si) return;
+  si.value=t; renderModels(); syncSearchClear(); shAdd(t); shHide();
+}
+(function(){
+  var si=document.getElementById('searchInput'), box=document.getElementById('searchHist');
+  if(!si||!box) return;
+  si.addEventListener('focus', function(){ if(!si.value.trim()) shShow(); });
+  si.addEventListener('input', function(){ if(!si.value.trim()) shShow(); else shHide(); });
+  si.addEventListener('keydown', function(e){
+    if(e.key==='Enter'){ var v=si.value.trim(); if(v){ shAdd(v); shHide(); si.blur(); } }
+  });
+  box.addEventListener('mousedown', function(e){ e.preventDefault(); });
+  box.addEventListener('click', function(e){
+    var tag=e.target.closest ? e.target.closest('.sh-tag') : null;
+    if(tag){ shPick(tag.getAttribute('data-t')); e.stopPropagation(); return; }
+  });
+  document.addEventListener('click', function(e){
+    if(!e.target.closest || !e.target.closest('.search')) shHide();
+  });
+})();
 </script>
 
 </body>
