@@ -58,6 +58,7 @@ button { font-family:inherit; }
 .m-img svg { width:21px; height:21px; }
 .m-info { flex:1; min-width:0; }
 .m-name { font-size:14px; color:#1a1a1a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.m-brand { display:inline-block; font-size:10px; font-weight:700; color:#e8590c; background:#fdf0e7; border-radius:5px; padding:1px 5px; margin-right:5px; vertical-align:1px; }
 .m-spec { font-size:11.5px; color:#a3a9b0; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .m-right { text-align:right; flex:0 0 auto; margin-left:8px; white-space:nowrap; }
 .m-price { color:#1a1a1a; font-weight:800; font-size:15px; white-space:nowrap; }
@@ -759,7 +760,7 @@ function renderModels(){
   var unlocked = vipActive();
   if(kw){ list=flatModels(); }
   else { list=[]; var arr=src[currentBrand]||[]; for(var i=0;i<arr.length;i++) list.push({brand:currentBrand,index:i,model:arr[i]}); }
-  h += '<div class="group-title">'+(kw?'搜索结果':esc(currentBrand)+(/系列$/.test(currentBrand)?'':' 系列'))+'</div>';
+  h += '<div class="group-title">'+(kw?('全部品牌 · 搜索结果'+(list.length?('（'+list.length+' 台）'):'')):esc(currentBrand)+(/系列$/.test(currentBrand)?'':' 系列'))+'</div>';
   if(!unlocked) h += '<div class="g-links"><span class="lb">VIP</span><span onclick="openVip()">开通 VIP 查看实时报价 &gt;</span></div>';
   if(!list.length){
     var tip = kw ? '没有找到匹配的机型，换个关键词试试'
@@ -769,9 +770,10 @@ function renderModels(){
   }
   for(var k=0;k<list.length;k++){
     var m=list[k].model, gl=gradesOf(m), gname=gl.length?gl[0].name:'回收价';
+    var chip = (kw && m.name.indexOf(list[k].brand)!==0) ? '<span class="m-brand">'+esc(list[k].brand)+'</span>' : '';
     h += '<div class="model" data-mk="'+k+'">'+
       '<div class="m-img">'+icoFor(currentCat)+'</div>'+
-      '<div class="m-info"><div class="m-name">'+esc(m.name)+'</div><div class="m-spec">'+esc(m.spec||'')+'</div></div>'+
+      '<div class="m-info"><div class="m-name">'+chip+esc(m.name)+'</div><div class="m-spec">'+esc(m.spec||'')+'</div></div>'+
       '<div class="m-right"><div class="m-price">'+(unlocked? priceHtml(m) : '<span class="lock">VIP 可看</span>')+'</div>'+
       '<div class="m-est">'+esc(gname)+'</div><button class="m-add" data-mk="'+k+'">查询</button></div></div>';
   }
