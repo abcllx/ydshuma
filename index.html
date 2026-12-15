@@ -857,11 +857,13 @@ function vipActive(){
   return !vipExpired(u.vip.expire);
 }
 function newUserCode(){
-  var s='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', list=usersAll(), code='';
-  do{
-    code='U';
-    for(var i=0;i<6;i++) code += s.charAt(Math.floor(Math.random()*s.length));
-  }while(list.some(function(x){ return x.code===code; }));
+  var list=usersAll(), max=0, c, v;
+  for(var i=0;i<list.length;i++){
+    c=String(list[i].code||'');
+    if(/^\d+$/.test(c)){ v=parseInt(c,10); if(v>max) max=v; }
+  }
+  var n=max+1, code=String(n);
+  while(code.length<6) code='0'+code;
   return code;
 }
 function openAuth(){ renderAuth(); showDrawer('authDrawer'); }
