@@ -347,6 +347,46 @@ body { background:#fbf6f1 !important; }
         <div class="b-ico" style="background:linear-gradient(145deg,#4d64e2,#1428a0);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px rgba(20,40,160,.28)"><svg viewBox="0 0 24 24"><rect x="7" y="2.4" width="10" height="19.2" rx="2.4"/><path d="M10.6 18.3h2.8"/></svg></div>
         <div class="b-name">三星</div>
       </div>
+      <div class="b-tile" onclick="openBrand('环保手机报价','realme')">
+        <div class="b-ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.4" width="10" height="19.2" rx="2.4"/><path d="M10.6 18.3h2.8"/></svg></div>
+        <div class="b-name">realme</div>
+      </div>
+      <div class="b-tile" onclick="openBrand('环保手机报价','一加')">
+        <div class="b-ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.4" width="10" height="19.2" rx="2.4"/><path d="M10.6 18.3h2.8"/></svg></div>
+        <div class="b-name">一加</div>
+      </div>
+      <div class="b-tile" onclick="openBrand('环保手机报价','魅族')">
+        <div class="b-ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.4" width="10" height="19.2" rx="2.4"/><path d="M10.6 18.3h2.8"/></svg></div>
+        <div class="b-name">魅族</div>
+      </div>
+      <div class="b-tile" onclick="openBrand('环保手机报价','努比亚')">
+        <div class="b-ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.4" width="10" height="19.2" rx="2.4"/><path d="M10.6 18.3h2.8"/></svg></div>
+        <div class="b-name">努比亚</div>
+      </div>
+      <div class="b-tile" onclick="openBrand('环保手机报价','中兴')">
+        <div class="b-ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.4" width="10" height="19.2" rx="2.4"/><path d="M10.6 18.3h2.8"/></svg></div>
+        <div class="b-name">中兴</div>
+      </div>
+      <div class="b-tile" onclick="openBrand('环保手机报价','摩托罗拉')">
+        <div class="b-ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.4" width="10" height="19.2" rx="2.4"/><path d="M10.6 18.3h2.8"/></svg></div>
+        <div class="b-name">摩托罗拉</div>
+      </div>
+      <div class="b-tile" onclick="openBrand('环保手机报价','诺基亚')">
+        <div class="b-ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.4" width="10" height="19.2" rx="2.4"/><path d="M10.6 18.3h2.8"/></svg></div>
+        <div class="b-name">诺基亚</div>
+      </div>
+      <div class="b-tile" onclick="openBrand('环保手机报价','索尼')">
+        <div class="b-ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.4" width="10" height="19.2" rx="2.4"/><path d="M10.6 18.3h2.8"/></svg></div>
+        <div class="b-name">索尼</div>
+      </div>
+      <div class="b-tile" onclick="openBrand('环保手机报价','Pixel')">
+        <div class="b-ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.4" width="10" height="19.2" rx="2.4"/><path d="M10.6 18.3h2.8"/></svg></div>
+        <div class="b-name">Pixel</div>
+      </div>
+      <div class="b-tile" onclick="openBrand('环保手机报价','ROG')">
+        <div class="b-ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.4" width="10" height="19.2" rx="2.4"/><path d="M10.6 18.3h2.8"/></svg></div>
+        <div class="b-name">ROG</div>
+      </div>
     </div>
     <div class="brand-cap">相机品牌</div>
     <div class="brand-grid">
@@ -663,6 +703,13 @@ function icoFor(cat){
   return PHONE_ICO;
 }
 
+/* 首页展示但暂无机型的品牌（点进去为空列表，可后续补机型） */
+var EXTRA_BRANDS = {'环保手机报价':['realme','一加','魅族','努比亚','中兴','摩托罗拉','诺基亚','索尼','Pixel','ROG']};
+function brandList(cat){
+  var real=Object.keys(DATA[cat]||{}), ex=EXTRA_BRANDS[cat]||[], out=real.slice();
+  for(var i=0;i<ex.length;i++){ if(out.indexOf(ex[i])<0) out.push(ex[i]); }
+  return out;
+}
 function renderCats(){
   var box=document.getElementById('catTabs');
   if(box){
@@ -676,8 +723,8 @@ function renderCats(){
   if(t) t.textContent=currentCat;
 }
 function renderBrands(){
-  var box=document.getElementById('brandSide'), brands=Object.keys(DATA[currentCat]||{}), h='';
-  if(brands.indexOf(currentBrand)<0) currentBrand=brands[0];
+  var box=document.getElementById('brandSide'), brands=brandList(currentCat), h='';
+  if(brands.length && brands.indexOf(currentBrand)<0) currentBrand=brands[0];
   for(var i=0;i<brands.length;i++) h += '<div class="brand-item '+(brands[i]===currentBrand?'on':'')+'" data-bi="'+i+'">'+esc(brands[i])+'</div>';
   box.innerHTML=h;
 }
@@ -702,7 +749,12 @@ function renderModels(){
   else { list=[]; var arr=src[currentBrand]||[]; for(var i=0;i<arr.length;i++) list.push({brand:currentBrand,index:i,model:arr[i]}); }
   h += '<div class="group-title">'+(kw?'搜索结果':esc(currentBrand)+(/系列$/.test(currentBrand)?'':' 系列'))+'</div>';
   if(!unlocked) h += '<div class="g-links"><span class="lb">VIP</span><span onclick="openVip()">开通 VIP 查看实时报价 &gt;</span></div>';
-  if(!list.length) h += '<div class="empty">'+(kw?'没有找到匹配的机型，换个关键词试试':'该品类还没有录入机型')+'</div>';
+  if(!list.length){
+    var tip = kw ? '没有找到匹配的机型，换个关键词试试'
+      : (src[currentBrand] ? '该品类还没有录入机型'
+      : '「'+esc(currentBrand)+'」暂无机型，可联系客服报价');
+    h += '<div class="empty">'+tip+'</div>';
+  }
   for(var k=0;k<list.length;k++){
     var m=list[k].model, gl=gradesOf(m), gname=gl.length?gl[0].name:'回收价';
     h += '<div class="model" data-mk="'+k+'">'+
@@ -834,7 +886,7 @@ function openBrand(cat, brand){
   var brands=Object.keys(DATA[cat]||{});
   if(!brands.length){ showToast('该品类还没有录入机型'); return; }
   currentCat=cat;
-  currentBrand=(brands.indexOf(brand)>=0)?brand:brands[0];
+  currentBrand=brand||brands[0];
   var si=document.getElementById('searchInput'); if(si) si.value='';
   showScreen('listScreen'); setTab('tabHome');
   renderCats(); renderBrands(); renderModels();
@@ -1090,7 +1142,7 @@ function applyRemote(o){
   if(!validData(d)) return false;
   DATA=d; CATS=Object.keys(DATA);
   if(CATS.indexOf(currentCat)<0) currentCat=CATS[0];
-  var bl=Object.keys(DATA[currentCat]||{});
+  var bl=brandList(currentCat);
   if(bl.length&&bl.indexOf(currentBrand)<0) currentBrand=bl[0];
   renderBrands(); renderModels();
   return true;
@@ -1107,7 +1159,7 @@ function pullPrices(){
 /* 事件 */
 document.getElementById('brandSide').addEventListener('click', function(e){
   var t=e.target.closest('[data-bi]'); if(!t) return;
-  var bl=Object.keys(DATA[currentCat]||{});
+  var bl=brandList(currentCat);
   currentBrand=bl[parseInt(t.getAttribute('data-bi'),10)];
   document.getElementById('searchInput').value='';
   renderBrands(); renderModels();
