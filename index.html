@@ -294,14 +294,14 @@ body { background:#fbf6f1 !important; }
   </div>
   <div class="home-body">
     
-    <div class="sec-head"><span class="t">回收报价</span><span class="more">废板整机单价</span></div>
+    <div class="sec-head"><span class="t">回收报价</span><span class="more">按成色 · 多档报价</span></div>
     <div class="entry-grid">
       <div class="entry" onclick="openCat('环保手机报价')">
         <div class="entry-ico" style="background:#fff1ec">
           <svg viewBox="0 0 24 24"><rect x="7" y="2.4" width="10" height="19.2" rx="2.4"/><path d="M10.6 18.3h2.8"/></svg>
         </div>
         <div class="entry-name">环保手机报价</div>
-        <div class="entry-sub">废板 · 整机回收价</div>
+        <div class="entry-sub">按成色 · 分档回收价</div>
         <span class="entry-go">进入报价 ›</span>
       </div>
       <div class="entry" onclick="openCat('数码相机报价')">
@@ -684,18 +684,21 @@ function showToast(t){
   var e=document.getElementById('toast'); e.textContent=t; e.classList.add('show');
   clearTimeout(window.__tt); window.__tt=setTimeout(function(){ e.classList.remove('show'); },1800);
 }
-/* 前台只展示「废板-整机」这一档报价；其余成色档位仍保留在数据与后台中，随时可恢复 */
-var ONLY_GRADE = '废板-整机';
+/* 前台展示机型的全部成色档位（价格为 0 的档位自动隐藏） */
 function gradesOf(m){
-  var out=[], gs=(m&&m.grades)||[];
-  for(var i=0;i<gs.length;i++){ if(gs[i].name===ONLY_GRADE) out.push(gs[i]); }
-  if(!out.length && gs.length) out.push(gs[gs.length-1]);
-  return out;
+  var gs=(m&&m.grades)||[], out=[];
+  for(var i=0;i<gs.length;i++){ if((gs[i].price||0)>0) out.push(gs[i]); }
+  return out.length?out:gs.slice(0);
 }
 function topPrice(m){ var p=0, g=gradesOf(m); for(var i=0;i<g.length;i++){ if(g[i].price>p) p=g[i].price; } return p; }
+function lowPrice(m){
+  var p=0, g=gradesOf(m);
+  for(var i=0;i<g.length;i++){ var v=g[i].price||0; if(v>0 && (!p || v<p)) p=v; }
+  return p;
+}
 function priceHtml(m){
-  var p=topPrice(m);
-  if(p>0) return p+' 元<span class="unit"> / 台</span>';
+  var p=lowPrice(m);
+  if(p>0) return p+' 元<span class="unit"> / 台起</span>';
   return '<span class="none">询价</span>';
 }
 /* 列表统一使用简洁线稿图标，按品类切换 */
@@ -770,7 +773,9 @@ function renderModels(){
     h += '<div class="empty">'+tip+'</div>';
   }
   for(var k=0;k<list.length;k++){
-    var m=list[k].model, gl=gradesOf(m), gname=gl.length?gl[0].name:'回收价';
+    var m=list[k].model, gl=gradesOf(m), lg=null, gname='回收价';
+    for(var q=0;q<gl.length;q++){ var pv=gl[q].price||0; if(!lg || pv<(lg.price||0) || (pv===(lg.price||0) && gl[q].name==='废板-整机')) lg=gl[q]; }
+    if(lg) gname = (gl.length>1 ? lg.name+' 起 · '+gl.length+' 档' : lg.name);
     var chip = (kw && m.name.indexOf(list[k].brand)!==0) ? '<span class="m-brand">'+esc(list[k].brand)+'</span>' : '';
     h += '<div class="model" data-mk="'+k+'">'+
       '<div class="m-img">'+icoFor(currentCat)+'</div>'+
@@ -1169,8 +1174,25 @@ function applyRemote(o){
   if(CATS.indexOf(currentCat)<0) currentCat=CATS[0];
   var bl=brandList(currentCat);
   if(bl.length&&bl.indexOf(currentBrand)<0) currentBrand=bl[0];
-  renderBrands(); renderModels();
+  renderBrands(); renderModels(); pruneBrandTiles();
   return true;
+}
+/* 品牌磁贴：数据里没有机型的品牌自动隐藏；名称与数据不一致时纠正跳转目标，避免点进空白页 */
+var TILE_ALIAS = {'ROG':'华硕','Pixel':'谷歌Google'};
+function pruneBrandTiles(){
+  var tiles=document.querySelectorAll('.b-tile[onclick]');
+  for(var i=0;i<tiles.length;i++){
+    var t=tiles[i], mt=(t.getAttribute('onclick')||'').match(/openBrand\('([^']+)','([^']+)'\)/);
+    if(!mt) continue;
+    var cat=mt[1], br=mt[2], bm=DATA[cat]||{}, key='';
+    if(bm[br] && Object.keys(bm[br]).length){ key=br; }
+    else if(TILE_ALIAS[br] && bm[TILE_ALIAS[br]] && Object.keys(bm[TILE_ALIAS[br]]).length){ key=TILE_ALIAS[br]; }
+    else { for(var bk in bm){ if(bk!==br && (bk.indexOf(br)>=0 || br.indexOf(bk)>=0) && Object.keys(bm[bk]).length){ key=bk; break; } } }
+    if(key){
+      t.style.display='';
+      if(key!==br) t.setAttribute('onclick', "openBrand('"+cat+"','"+key+"')");
+    } else { t.style.display='none'; }
+  }
 }
 function pullPrices(){
   if(location.protocol!=='http:'&&location.protocol!=='https:') return;
