@@ -110,9 +110,13 @@ button { font-family:inherit; }
 .b-tile:active { opacity:.55; transform:none; }
 .b-ico { width:34px; height:28px; display:flex; align-items:center; justify-content:center; color:#1a1a1a; background:transparent !important; border:none !important; box-shadow:none !important; }
 .b-ico svg { width:28px; height:28px; }
-.b-ico.has-photo { width:46px; height:46px; border-radius:15px; background:#fff !important; border:1px solid #f3ece6 !important; box-shadow:0 5px 14px rgba(186,142,102,.12) !important; overflow:hidden; padding:3px; }
+.b-ico.has-photo { width:58px; height:58px; background:transparent !important; border:none !important; box-shadow:none !important; padding:0; overflow:visible; border-radius:0; }
 .b-ico.has-photo img { width:100%; height:100%; object-fit:contain; display:block; }
-.brand-grid .b-tile { gap:8px; }
+.brand-grid { padding:16px 4px 14px !important; gap:16px 0 !important; }
+.brand-grid .b-tile { gap:5px; }
+.entry-ico.has-photo { width:58px; height:58px; background:transparent !important; border:none !important; }
+.entry-ico.has-photo img { width:100%; height:100%; object-fit:contain; display:block; }
+.entry { grid-template-columns:58px 1fr !important; column-gap:13px !important; }
 
 .b-name { font-size:12.5px; font-weight:500; color:#1a1a1a; white-space:nowrap; }
 .svc-row { display:flex; background:#fff; border-radius:16px; padding:17px 6px; margin-top:10px; }
@@ -1221,20 +1225,56 @@ function brandPhoto(cat, key){
   }
   return best;
 }
-/* 相机/笔记本品牌：源数据没有真机图，用仓库里统一风格的实物产品图 */
+/* 品牌磁贴实物图（手机品牌为抠好的透明底 PNG，相机/笔记本为白底产品图） */
 var TILE_PHOTO = {
-  '数码相机报价|佳能':'tiles/canon.jpg',
-  '数码相机报价|尼康':'tiles/nikon.jpg',
-  '数码相机报价|索尼':'tiles/sony-cam.jpg',
-  '数码相机报价|富士':'tiles/fuji.jpg',
-  '数码相机报价|大疆':'tiles/dji.jpg',
-  '笔记本报价|联想':'tiles/lenovo.jpg',
-  '笔记本报价|苹果':'tiles/macbook.jpg',
-  '笔记本报价|戴尔':'tiles/dell.jpg',
-  '笔记本报价|惠普':'tiles/hp.jpg',
-  '笔记本报价|华硕':'tiles/asus.jpg',
-  '笔记本报价|华为':'tiles/huawei-pc.jpg'
+  '环保手机报价|vivo':'tiles/br-vivo.png',
+  '环保手机报价|OPPO':'tiles/br-oppo.png',
+  '环保手机报价|小米':'tiles/br-xiaomi.png',
+  '环保手机报价|华为':'tiles/br-huawei.png',
+  '环保手机报价|iPhone':'tiles/br-iphone.png',
+  '环保手机报价|三星':'tiles/br-samsung.png',
+  '环保手机报价|真我/realme':'tiles/br-realme.png',
+  '环保手机报价|一加':'tiles/br-oneplus.png',
+  '环保手机报价|魅族':'tiles/br-meizu.png',
+  '环保手机报价|努比亚':'tiles/br-nubia.png',
+  '环保手机报价|中兴':'tiles/br-zte.png',
+  '环保手机报价|摩托罗拉':'tiles/br-moto.png',
+  '环保手机报价|诺基亚':'tiles/br-nokia.png',
+  '环保手机报价|谷歌Google':'tiles/br-pixel.png',
+  '环保手机报价|华硕':'tiles/br-rog.png',
+  '数码相机报价|佳能':'tiles/br-canon.png',
+  '数码相机报价|尼康':'tiles/br-nikon.png',
+  '数码相机报价|索尼':'tiles/br-sony-cam.png',
+  '数码相机报价|富士':'tiles/br-fuji.png',
+  '数码相机报价|大疆':'tiles/br-dji.png',
+  '笔记本报价|联想':'tiles/br-lenovo.png',
+  '笔记本报价|苹果':'tiles/br-macbook.png',
+  '笔记本报价|戴尔':'tiles/br-dell.png',
+  '笔记本报价|惠普':'tiles/br-hp.png',
+  '笔记本报价|华硕':'tiles/br-asus.png',
+  '笔记本报价|华为':'tiles/br-huawei-pc.png'
 };
+/* 顶部四个回收入口的图 */
+var ENTRY_PHOTO = {
+  '环保手机报价':'tiles/br-entry-phone.png',
+  '数码相机报价':'tiles/br-canon.png',
+  '新机靓机报价':'tiles/br-entry-new.png',
+  '笔记本报价':'tiles/br-macbook.png'
+};
+
+/* 把顶部入口卡的线稿换成实物图 */
+function applyEntryPhotos(){
+  var els=document.querySelectorAll('.entry[onclick]');
+  for(var i=0;i<els.length;i++){
+    var mt=(els[i].getAttribute('onclick')||'').match(/openCat\('([^']+)'\)/);
+    if(!mt) continue;
+    var ph=ENTRY_PHOTO[mt[1]]; if(!ph) continue;
+    var ico=els[i].querySelector('.entry-ico'); if(!ico) continue;
+    ico.className='entry-ico has-photo';
+    ico.removeAttribute('style');
+    ico.innerHTML='<img src="'+esc(ph)+'" alt="" loading="eager" decoding="async">';
+  }
+}
 function pruneBrandTiles(){
   var tiles=document.querySelectorAll('.b-tile[onclick]');
   for(var i=0;i<tiles.length;i++){
@@ -1476,6 +1516,9 @@ function shPick(t){
     if(!e.target.closest || !e.target.closest('.search')) shHide();
   });
 })();
+
+/* 首页入口卡实物图 */
+try{ applyEntryPhotos(); }catch(e){}
 </script>
 
 </body>
