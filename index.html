@@ -255,6 +255,14 @@ body { background:#fbf6f1 !important; }
 .cc-bot { display:flex; align-items:center; justify-content:space-between; margin-top:10px; padding-top:10px; border-top:1px solid #f8f1eb; }
 .cc-sum { font-size:12px; color:#a89a90; }
 .cc-sum b { color:#2f2118; font-size:14px; }
+.cc-extra { margin-top:10px; padding-top:10px; border-top:1px dashed #f2e7dd; display:flex; flex-direction:column; gap:8px; }
+.ce-row { display:flex; align-items:center; gap:10px; }
+.ce-label { width:56px; flex:none; font-size:12px; color:#a89a90; }
+.ce-seg { display:flex; background:#f7f2ee; border-radius:9px; padding:2px; }
+.ce-seg button { border:none; background:transparent; font-size:12px; color:#8d8078; padding:5px 13px; border-radius:7px; font-family:inherit; }
+.ce-seg button.on { background:#fff; color:#e8590c; font-weight:700; box-shadow:0 1px 3px rgba(200,120,60,.18); }
+.ce-input { flex:1; min-width:0; height:32px; border:1px solid #f0e5db; border-radius:9px; padding:0 10px; font-size:13px; color:#2f2118; background:#fff; font-family:inherit; }
+.ce-input:focus { outline:none; border-color:#e8590c; }
 .cart-empty { text-align:center; padding:76px 0 30px; }
 .cart-empty .ce-ico { width:76px; height:76px; border-radius:50%; background:#fff; margin:0 auto 18px; display:flex; align-items:center; justify-content:center; color:#e8dcd2; box-shadow:0 6px 20px rgba(190,120,60,.07); }
 .cart-empty .ce-ico svg { width:34px; height:34px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
@@ -842,7 +850,7 @@ function submitSelected(){
       if(cart[k].cat===currentCat && cart[k].model===m.name && cart[k].grade===gs[i].name){ hit=k; break; }
     }
     if(hit>=0){ cart[hit].qty += q; cart[hit].price = gs[i].price; }
-    else cart.push({cat:currentCat, brand:curModel.brand, model:m.name, grade:gs[i].name, price:gs[i].price, qty:q});
+    else cart.push({cat:currentCat, brand:curModel.brand, model:m.name, grade:gs[i].name, price:gs[i].price, qty:q, ship:'未发货', track:'', power:'', recv:''});
   }
   writeLS(CART_KEY, cart);
   for(var j=0;j<curQty.length;j++) curQty[j]=0;
@@ -1217,6 +1225,20 @@ function renderCart(){
         '<div class="cc-mid"><div class="cc-grade">'+esc(it.grade)+'</div><div class="cc-price">¥'+it.price+'<i>/台</i></div></div>'+
         '<div class="cc-bot"><div class="cc-sum">小计 <b>¥'+((it.price||0)*(it.qty||0))+'</b></div>'+
         '<div class="stepper"><button onclick="cartMinus('+i+')">-</button><span class="num">'+it.qty+'</span><button onclick="cartPlus('+i+')">+</button></div></div>'+
+        '<div class="cc-extra">'+
+          '<div class="ce-row"><span class="ce-label">发货</span><div class="ce-seg">'+
+            '<button class="'+((it.ship||'未发货')==='未发货'?'on':'')+'" onclick="cartSet('+i+',\'ship\',\'未发货\',this)">未发货</button>'+
+            '<button class="'+(it.ship==='已发货'?'on':'')+'" onclick="cartSet('+i+',\'ship\',\'已发货\',this)">已发货</button>'+
+          '</div></div>'+
+          '<div class="ce-row"><span class="ce-label">快递单号</span>'+
+            '<input class="ce-input" placeholder="填写快递单号" value="'+esc(it.track||'')+'" oninput="cartSet('+i+',\'track\',this.value)"></div>'+
+          '<div class="ce-row"><span class="ce-label">机况</span><div class="ce-seg">'+
+            '<button class="'+(it.power==='开机'?'on':'')+'" onclick="cartSet('+i+',\'power\',\'开机\',this)">开机</button>'+
+            '<button class="'+(it.power==='不开机'?'on':'')+'" onclick="cartSet('+i+',\'power\',\'不开机\',this)">不开机</button>'+
+          '</div></div>'+
+          '<div class="ce-row"><span class="ce-label">收货价</span>'+
+            '<input class="ce-input" type="number" inputmode="numeric" placeholder="元/台" value="'+esc(it.recv||'')+'" oninput="cartSet('+i+',\'recv\',this.value)"></div>'+
+        '</div>'+
       '</div>';
     }
   }
@@ -1224,6 +1246,15 @@ function renderCart(){
   document.getElementById('cartQty').textContent=cartQtyTotal();
   document.getElementById('cartTotal').textContent=cartAmount();
   updateCartBadge();
+}
+function cartSet(i,f,v,btn){
+  var c=cartAll(); if(!c[i]) return;
+  c[i][f]=v; writeLS(CART_KEY,c);
+  if(btn && btn.parentNode){
+    var p=btn.parentNode;
+    for(var k=0;k<p.children.length;k++) p.children[k].className='';
+    btn.className='on';
+  }
 }
 function cartPlus(i){ var c=cartAll(); if(!c[i]) return; c[i].qty=(c[i].qty||0)+1; writeLS(CART_KEY,c); renderCart(); }
 function cartMinus(i){ var c=cartAll(); if(!c[i]) return; c[i].qty=(c[i].qty||0)-1; if(c[i].qty<1) c.splice(i,1); writeLS(CART_KEY,c); renderCart(); }
@@ -1237,8 +1268,12 @@ function cartCheckout(){
   var c=cartAll(); if(!c.length){ showToast('回收车是空的'); return; }
   var qty=cartQtyTotal(), total=cartAmount(), parts=[], uniq=[], seen={};
   for(var i=0;i<c.length;i++){
-    parts.push(c[i].model+' '+c[i].grade+'×'+c[i].qty);
-    if(!seen[c[i].model]){ seen[c[i].model]=1; uniq.push(c[i].model); }
+    var q=c[i], extra='';
+    if(q.power) extra+=' '+q.power;
+    if(q.recv) extra+=' 收货'+q.recv+'元';
+    if(q.ship==='已发货') extra+=' 已发货'+(q.track?(' '+q.track):'');
+    parts.push(q.model+' '+q.grade+'×'+q.qty+extra);
+    if(!seen[q.model]){ seen[q.model]=1; uniq.push(q.model); }
   }
   var d=new Date(), os=readLS(ORD_KEY,[])||[];
   os.push({
