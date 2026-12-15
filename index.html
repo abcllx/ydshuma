@@ -248,6 +248,7 @@ body { background:#fbf6f1 !important; }
 .cc-ico svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
 .cc-name { flex:1; min-width:0; font-size:14px; font-weight:700; color:#2f2118; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .cc-del { font-size:12px; color:#c0b1a6; padding:2px 2px 2px 8px; }
+.cc-copy { font-size:12px; color:#e8590c; font-weight:700; padding:3px 9px; border-radius:20px; background:#fdf0e7; flex:none; }
 .cc-mid { display:flex; align-items:center; justify-content:space-between; margin-top:12px; }
 .cc-grade { font-size:12px; color:#a89a90; }
 .cc-price { font-size:15px; font-weight:700; color:#d9480f; }
@@ -550,7 +551,6 @@ body { background:#fbf6f1 !important; }
       <span>合计 <b id="cartQty">0</b> 台</span>
       <span class="cf-price">预估 ¥<b id="cartTotal">0</b></span>
     </div>
-    <button class="cf-btn" onclick="copyNote()">一键复制</button>
     <button class="cf-btn" onclick="cartCheckout()" style="display:none">提交回收单</button>
   </div>
 </div>
@@ -1222,6 +1222,7 @@ function renderCart(){
       h+='<div class="cart-card">'+
         '<div class="cc-top"><div class="cc-ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.6" width="10" height="18.8" rx="2.4"/><path d="M10.6 5.4h2.8"/></svg></div>'+
         '<div class="cc-name">'+esc(it.model)+'</div>'+
+        '<div class="cc-copy" onclick="copyOne('+i+')">一键复制</div>'+
         '<div class="cc-del" onclick="cartDel('+i+')">删除</div></div>'+
         '<div class="cc-mid"><div class="cc-grade">'+esc(it.grade)+'</div><div class="cc-price">¥'+it.price+'<i>/台</i></div></div>'+
         '<div class="cc-bot"><div class="cc-sum">小计 <b>¥'+((it.price||0)*(it.qty||0))+'</b></div>'+
@@ -1249,17 +1250,19 @@ function renderCart(){
   updateCartBadge();
 }
 function noteDate(){ var d=new Date(); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function noteOne(it){
+  return ['型号：'+(it.brand?it.brand+' ':'')+it.model,
+    '收货价：'+(it.recv||''),
+    '出货价：'+(it.price||0),
+    '快递单号：'+(it.track||''),
+    '是否开机：'+(it.power||''),
+    '下单日期：'+(it.addDate||noteDate())].join('\n');
+}
 function noteText(){
   var c=cartAll(), out=[];
   for(var i=0;i<c.length;i++){
-    var it=c[i];
     if(i>0) out.push('');
-    out.push('型号：'+(it.brand?it.brand+' ':'')+it.model);
-    out.push('收货价：'+(it.recv||''));
-    out.push('出货价：'+(it.price||0));
-    out.push('快递单号：'+(it.track||''));
-    out.push('是否开机：'+(it.power||''));
-    out.push('下单日期：'+(it.addDate||noteDate()));
+    out.push(noteOne(c[i]));
   }
   return out.join('\n');
 }
@@ -1271,12 +1274,18 @@ function fallbackCopy(txt){
   catch(e){ showToast('复制失败，请长按手动复制'); }
   document.body.removeChild(ta);
 }
-function copyNote(){
-  var c=cartAll(); if(!c.length){ showToast('记事本是空的'); return; }
-  var txt=noteText();
+function doCopy(txt){
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(txt).then(function(){ showToast('已复制，可直接粘贴发送'); }).catch(function(){ fallbackCopy(txt); });
   } else fallbackCopy(txt);
+}
+function copyOne(i){
+  var c=cartAll(); if(!c[i]){ showToast('这台已不在记事本里'); return; }
+  doCopy(noteOne(c[i]));
+}
+function copyNote(){
+  var c=cartAll(); if(!c.length){ showToast('记事本是空的'); return; }
+  doCopy(noteText());
 }
 function cartSet(i,f,v,btn){
   var c=cartAll(); if(!c[i]) return;
