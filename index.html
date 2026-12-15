@@ -540,7 +540,7 @@ body { background:#fbf6f1 !important; }
   <div class="header">
     <div class="hd-row">
       <div class="hd-back" onclick="goHome()">‹</div>
-      <div class="title">回收车</div>
+      <div class="title">记事本</div>
       <div class="hd-clear" onclick="cartClear()">清空</div>
     </div>
   </div>
@@ -550,13 +550,14 @@ body { background:#fbf6f1 !important; }
       <span>合计 <b id="cartQty">0</b> 台</span>
       <span class="cf-price">预估 ¥<b id="cartTotal">0</b></span>
     </div>
-    <button class="cf-btn" onclick="cartCheckout()">提交回收单</button>
+    <button class="cf-btn" onclick="copyNote()">一键复制</button>
+    <button class="cf-btn" onclick="cartCheckout()" style="display:none">提交回收单</button>
   </div>
 </div>
 
 <div class="tabbar">
   <div class="tab on" id="tabHome" onclick="goHome()"><svg class="ico" viewBox="0 0 24 24"><path d="M3.6 10.6L12 3.6l8.4 7"/><path d="M5.8 9.4V20h12.4V9.4"/></svg>首页</div>
-  <div class="tab" id="tabCart" onclick="openCart()"><svg class="ico" viewBox="0 0 24 24"><circle cx="9.4" cy="20" r="1.5"/><circle cx="17.6" cy="20" r="1.5"/><path d="M2.6 3.6h2.6l2.5 11.2h10.2"/><path d="M6.8 6.6h13l-1.8 7.2H7.7"/></svg>回收车<span class="tab-badge" id="cartBadge" style="display:none">0</span></div>
+  <div class="tab" id="tabCart" onclick="openCart()"><svg class="ico" viewBox="0 0 24 24"><circle cx="9.4" cy="20" r="1.5"/><circle cx="17.6" cy="20" r="1.5"/><path d="M2.6 3.6h2.6l2.5 11.2h10.2"/><path d="M6.8 6.6h13l-1.8 7.2H7.7"/></svg>记事本<span class="tab-badge" id="cartBadge" style="display:none">0</span></div>
   <div class="tab" id="tabMine" onclick="openMine()"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.6 20.2c0-3.7 3.3-6.2 7.4-6.2s7.4 2.5 7.4 6.2"/></svg>我的</div>
   </div>
 
@@ -572,7 +573,7 @@ body { background:#fbf6f1 !important; }
   </div>
   <div class="d-foot">
     <span class="f-close" onclick="closeAll()">关闭</span>
-    <button class="f-add" onclick="submitSelected()">加入回收车</button>
+    <button class="f-add" onclick="submitSelected()">加入记事本</button>
   </div>
 </div>
 
@@ -850,12 +851,12 @@ function submitSelected(){
       if(cart[k].cat===currentCat && cart[k].model===m.name && cart[k].grade===gs[i].name){ hit=k; break; }
     }
     if(hit>=0){ cart[hit].qty += q; cart[hit].price = gs[i].price; }
-    else cart.push({cat:currentCat, brand:curModel.brand, model:m.name, grade:gs[i].name, price:gs[i].price, qty:q, ship:'未发货', track:'', power:'', recv:''});
+    else cart.push({cat:currentCat, brand:curModel.brand, model:m.name, grade:gs[i].name, price:gs[i].price, qty:q, ship:'未发货', track:'', power:'', recv:'', addDate:noteDate()});
   }
   writeLS(CART_KEY, cart);
   for(var j=0;j<curQty.length;j++) curQty[j]=0;
   renderGrade(); closeAll(); updateCartBadge();
-  showToast('已加入回收车：共 '+cnt+' 台，预估 '+total+' 元');
+  showToast('已加入记事本：共 '+cnt+' 台，预估 '+total+' 元');
 }
 
 /* 页面切换 */
@@ -1214,7 +1215,7 @@ function renderCart(){
   var c=cartAll(), h='';
   if(!c.length){
     h='<div class="cart-empty"><div class="ce-ico"><svg viewBox="0 0 24 24"><circle cx="9.4" cy="20" r="1.5"/><circle cx="17.6" cy="20" r="1.5"/><path d="M2.6 3.6h2.6l2.5 11.2h10.2"/><path d="M6.8 6.6h13l-1.8 7.2H7.7"/></svg></div>'+
-      '<p>回收车还是空的<br>先去挑几台要出的机器吧</p><button onclick="openList()">去挑选机型</button></div>';
+      '<p>记事本还是空的<br>先去挑几台要出的机器吧</p><button onclick="openList()">去挑选机型</button></div>';
   }else{
     for(var i=0;i<c.length;i++){
       var it=c[i];
@@ -1247,6 +1248,36 @@ function renderCart(){
   document.getElementById('cartTotal').textContent=cartAmount();
   updateCartBadge();
 }
+function noteDate(){ var d=new Date(); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function noteText(){
+  var c=cartAll(), out=[];
+  for(var i=0;i<c.length;i++){
+    var it=c[i];
+    if(i>0) out.push('');
+    out.push('型号：'+(it.brand?it.brand+' ':'')+it.model);
+    out.push('收货价：'+(it.recv||''));
+    out.push('出货价：'+(it.price||0));
+    out.push('快递单号：'+(it.track||''));
+    out.push('是否开机：'+(it.power||''));
+    out.push('下单日期：'+(it.addDate||noteDate()));
+  }
+  return out.join('\n');
+}
+function fallbackCopy(txt){
+  var ta=document.createElement('textarea');
+  ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); showToast('已复制，可直接粘贴发送'); }
+  catch(e){ showToast('复制失败，请长按手动复制'); }
+  document.body.removeChild(ta);
+}
+function copyNote(){
+  var c=cartAll(); if(!c.length){ showToast('记事本是空的'); return; }
+  var txt=noteText();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){ showToast('已复制，可直接粘贴发送'); }).catch(function(){ fallbackCopy(txt); });
+  } else fallbackCopy(txt);
+}
 function cartSet(i,f,v,btn){
   var c=cartAll(); if(!c[i]) return;
   c[i][f]=v; writeLS(CART_KEY,c);
@@ -1258,14 +1289,14 @@ function cartSet(i,f,v,btn){
 }
 function cartPlus(i){ var c=cartAll(); if(!c[i]) return; c[i].qty=(c[i].qty||0)+1; writeLS(CART_KEY,c); renderCart(); }
 function cartMinus(i){ var c=cartAll(); if(!c[i]) return; c[i].qty=(c[i].qty||0)-1; if(c[i].qty<1) c.splice(i,1); writeLS(CART_KEY,c); renderCart(); }
-function cartDel(i){ var c=cartAll(); if(!c[i]) return; c.splice(i,1); writeLS(CART_KEY,c); renderCart(); showToast('已移出回收车'); }
+function cartDel(i){ var c=cartAll(); if(!c[i]) return; c.splice(i,1); writeLS(CART_KEY,c); renderCart(); showToast('已移出记事本'); }
 function cartClear(){
-  var c=cartAll(); if(!c.length){ showToast('回收车已经是空的'); return; }
-  if(!confirm('清空回收车里的全部机器？')) return;
-  writeLS(CART_KEY,[]); renderCart(); showToast('回收车已清空');
+  var c=cartAll(); if(!c.length){ showToast('记事本已经是空的'); return; }
+  if(!confirm('清空记事本里的全部机器？')) return;
+  writeLS(CART_KEY,[]); renderCart(); showToast('记事本已清空');
 }
 function cartCheckout(){
-  var c=cartAll(); if(!c.length){ showToast('回收车是空的'); return; }
+  var c=cartAll(); if(!c.length){ showToast('记事本是空的'); return; }
   var qty=cartQtyTotal(), total=cartAmount(), parts=[], uniq=[], seen={};
   for(var i=0;i<c.length;i++){
     var q=c[i], extra='';
@@ -1279,7 +1310,7 @@ function cartCheckout(){
   os.push({
     id:'S'+d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())+pad2(d.getHours())+pad2(d.getMinutes()),
     time:d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+' '+pad2(d.getHours())+':'+pad2(d.getMinutes()),
-    model: uniq.length===1 ? uniq[0] : ('回收车 '+uniq.length+' 个机型'),
+    model: uniq.length===1 ? uniq[0] : ('记事本 '+uniq.length+' 个机型'),
     grade: parts.join('、'), qty:qty, total:total
   });
   writeLS(ORD_KEY, os); writeLS(CART_KEY, []);
