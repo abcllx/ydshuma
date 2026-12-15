@@ -53,23 +53,23 @@ button { font-family:inherit; }
 .alpha-bar span.act { color:#1a1a1a; }
 .alpha-bar span:hover { color:#1a1a1a; }
 .group-title { font-size:13px; font-weight:800; color:#1a1a1a; padding:16px 2px 6px; letter-spacing:1px; }
-.model { display:flex; align-items:center; padding:13px 2px; border-bottom:1px solid #f4f5f7; }
-.m-img img { width:100%; height:100%; object-fit:contain; border-radius:12px; background:#fff; }
+.model { display:flex; align-items:center; padding:15px 2px; border-bottom:1px solid #f4f5f7; }
+.m-img img { width:100%; height:100%; object-fit:contain; border-radius:14px; background:#fff; }
 .gd-photo { text-align:center; padding:6px 0 10px; }
 .gd-photo img { max-width:132px; max-height:132px; object-fit:contain; }
-.m-img { flex:0 0 52px; height:52px; border-radius:12px; margin-right:12px; display:flex; align-items:center; justify-content:center; background:#f4f5f7; color:#5a6067; }
+.m-img { flex:0 0 58px; height:58px; border-radius:14px; margin-right:13px; display:flex; align-items:center; justify-content:center; background:#f7f8fa; border:1px solid #f0f1f4; color:#5a6067; overflow:hidden; }
 .m-img svg { width:21px; height:21px; }
 .m-info { flex:1; min-width:0; }
-.m-name { font-size:14px; color:#1a1a1a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.m-name { font-size:14.5px; font-weight:600; color:#141414; line-height:1.38; white-space:normal; word-break:break-word; }
 .m-brand { display:inline-block; font-size:10px; font-weight:700; color:#e8590c; background:#fdf0e7; border-radius:5px; padding:1px 5px; margin-right:5px; vertical-align:1px; }
-.m-spec { font-size:11.5px; color:#a3a9b0; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.m-right { text-align:right; flex:0 0 auto; margin-left:8px; white-space:nowrap; }
-.m-price { color:#1a1a1a; font-weight:800; font-size:15px; white-space:nowrap; }
+
+.m-right { text-align:right; flex:0 0 auto; margin-left:10px; white-space:nowrap; display:flex; flex-direction:column; align-items:flex-end; }
+.m-price { color:#1a1a1a; font-weight:800; font-size:16px; line-height:1.2; white-space:nowrap; }
 .m-price .unit { font-size:11px; font-weight:400; color:#9096a0; }
 .m-price .lock { display:inline-block; font-size:11px; color:#7c8388; background:#f4f5f7; border-radius:8px; padding:2px 8px; font-weight:600; }
 .m-price .none { color:#c6cbd1; font-weight:700; font-size:14px; letter-spacing:1px; }
-.m-est { font-size:11px; color:#b3b9c0; margin-top:2px; }
-.m-add { margin-top:6px; background:#f4f5f7; color:#1a1a1a; border:none; font-size:11.5px; font-weight:700; padding:4px 14px; border-radius:11px; }
+
+.m-add { margin-top:8px; background:#fff; color:#e8590c; border:1px solid #ffd9c2; font-size:12px; font-weight:700; padding:5px 17px; border-radius:14px; }
 .stepper button[disabled] { color:#dcdcdc; background:#fbfbfb; }
 /* VIP / 账号 */
 .vip-state { background:#f7f8fa; border-radius:12px; padding:13px; font-size:12.5px; color:#3a4048; line-height:1.8; margin:8px 0 12px; }
@@ -232,7 +232,7 @@ body { background:#fbf6f1 !important; }
 .group-title { color:#d9480f !important; }
 .model { border-bottom-color:#f8f1eb !important; }
 .m-name { color:#2f2118 !important; }
-.m-spec { color:#b0a299 !important; }
+
 .m-img { background:#fdf3ec !important; color:#e8590c !important; }
 .m-price { color:#d9480f !important; }
 .m-add { background:#fdf0e7 !important; color:#d9480f !important; }
@@ -701,7 +701,7 @@ function lowPrice(m){
 }
 function priceHtml(m){
   var p=lowPrice(m);
-  if(p>0) return p+' 元<span class="unit"> / 台起</span>';
+  if(p>0) return p+' <span class="unit">元起</span>';
   return '<span class="none">询价</span>';
 }
 /* 列表统一使用简洁线稿图标，按品类切换 */
@@ -787,15 +787,13 @@ function renderModels(){
     h += '<div class="empty">'+tip+'</div>';
   }
   for(var k=0;k<list.length;k++){
-    var m=list[k].model, gl=gradesOf(m), lg=null, gname='回收价';
-    for(var q=0;q<gl.length;q++){ var pv=gl[q].price||0; if(!lg || pv<(lg.price||0) || (pv===(lg.price||0) && gl[q].name==='废板-整机')) lg=gl[q]; }
-    if(lg) gname = (gl.length>1 ? lg.name+' 起 · '+gl.length+' 档' : lg.name);
+    var m=list[k].model;
     var chip = (kw && m.name.indexOf(list[k].brand)!==0) ? '<span class="m-brand">'+esc(list[k].brand)+'</span>' : '';
     h += '<div class="model" data-mk="'+k+'">'+
       '<div class="m-img">'+mImgHtml(m,currentCat)+'</div>'+
-      '<div class="m-info"><div class="m-name">'+chip+esc(m.name)+'</div><div class="m-spec">'+esc(m.spec||'')+'</div></div>'+
+      '<div class="m-info"><div class="m-name">'+chip+esc(m.name)+'</div></div>'+
       '<div class="m-right"><div class="m-price">'+(unlocked? priceHtml(m) : '<span class="lock">VIP 可看</span>')+'</div>'+
-      '<div class="m-est">'+esc(gname)+'</div><button class="m-add" data-mk="'+k+'">查询</button></div></div>';
+      '<button class="m-add" data-mk="'+k+'">查询</button></div></div>';
   }
   box.innerHTML=h; box.__list=list;
   renderAlpha(list, box);
