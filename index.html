@@ -757,6 +757,7 @@ function flatModels(){
 function renderModels(){
   var kw=(document.getElementById('searchInput').value||'').trim();
   var box=document.getElementById('modelList'), src=DATA[currentCat]||{}, list, h='';
+  var bs=document.getElementById('brandSide'); if(bs) bs.style.display = kw ? 'none' : '';
   var unlocked = vipActive();
   if(kw){ list=flatModels(); }
   else { list=[]; var arr=src[currentBrand]||[]; for(var i=0;i<arr.length;i++) list.push({brand:currentBrand,index:i,model:arr[i]}); }
@@ -1236,7 +1237,7 @@ function renderCart(){
       var it=c[i];
       h+='<div class="cart-card">'+
         '<div class="cc-top"><div class="cc-ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.6" width="10" height="18.8" rx="2.4"/><path d="M10.6 5.4h2.8"/></svg></div>'+
-        '<div class="cc-name">'+esc(it.model)+'</div>'+
+        '<div class="cc-name">'+((it.brand && it.model.indexOf(it.brand)!==0)?'<span class="m-brand">'+esc(it.brand)+'</span>':'')+esc(it.model)+'</div>'+
         '<div class="cc-copy" onclick="copyOne('+i+')">一键复制</div>'+
         '<div class="cc-del" onclick="cartDel('+i+')">删除</div></div>'+
         '<div class="cc-mid"><div class="cc-grade">'+esc(it.grade)+'</div><div class="cc-price">¥'+it.price+'<i>/台</i></div></div>'+
