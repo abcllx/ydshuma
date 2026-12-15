@@ -30,6 +30,8 @@ button { font-family:inherit; }
 .search { display:flex; align-items:center; background:#fff; border-radius:12px; padding:10px 14px; margin-top:12px; color:#aab0b8; }
 .search svg { width:16px; height:16px; margin-right:9px; flex:0 0 auto; }
 .search input { border:none; outline:none; flex:1; font-size:14px; background:transparent; color:#1a1a1a; }
+.s-clear { display:none; width:22px; height:22px; border-radius:50%; background:#f2e7dd; color:#9c8e84; font-size:15px; line-height:21px; text-align:center; flex:none; margin-left:8px; font-style:normal; }
+.s-clear.show { display:block; }
 .search .ph { color:#aab0b8; font-size:14px; flex:1; }
 /* 分类 tab */
 .cat-tabs { display:flex; gap:7px; margin-top:10px; overflow-x:auto; }
@@ -466,7 +468,8 @@ body { background:#fbf6f1 !important; }
     </div>
     <div class="search">
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.4"/><path d="M15.6 15.6L20 20"/></svg>
-      <input id="searchInput" placeholder="搜索品牌 / 型号，快速查价" oninput="renderModels()">
+      <input id="searchInput" placeholder="搜索品牌 / 型号，快速查价" oninput="renderModels(); syncSearchClear();">
+      <span class="s-clear" id="searchClear" onclick="clearSearch()">×</span>
     </div>
     <div class="cat-tabs" id="catTabs">
       <div class="cat-tab on" data-cat="环保手机报价" onclick="openCat('环保手机报价')">环保手机报价</div>
@@ -881,12 +884,22 @@ function openList(focusSearch){
   renderCats(); renderBrands(); renderModels();
   if(focusSearch===true){ document.getElementById('searchInput').focus(); }
 }
+function syncSearchClear(){
+  var el=document.getElementById('searchClear'), si=document.getElementById('searchInput');
+  if(!el||!si) return;
+  el.className = si.value ? 's-clear show' : 's-clear';
+}
+function clearSearch(){
+  var si=document.getElementById('searchInput'); if(!si) return;
+  si.value=''; syncSearchClear(); renderModels();
+  try{ si.focus(); }catch(e){}
+}
 function openCat(cat){
   if(!DATA[cat]) { showToast('该品类报价暂未配置'); return; }
   currentCat=cat;
   var brands=Object.keys(DATA[cat]||{});
   currentBrand=brands[0];
-  var si=document.getElementById('searchInput'); if(si) si.value='';
+  var si=document.getElementById('searchInput'); if(si) si.value=''; syncSearchClear();
   showScreen('listScreen'); setTab('tabHome');
   renderCats(); renderBrands(); renderModels();
 }
@@ -896,7 +909,7 @@ function openBrand(cat, brand){
   if(!brands.length){ showToast('该品类还没有录入机型'); return; }
   currentCat=cat;
   currentBrand=brand||brands[0];
-  var si=document.getElementById('searchInput'); if(si) si.value='';
+  var si=document.getElementById('searchInput'); if(si) si.value=''; syncSearchClear();
   showScreen('listScreen'); setTab('tabHome');
   renderCats(); renderBrands(); renderModels();
   var ml=document.getElementById('modelList'); if(ml) ml.scrollTop=0;
@@ -1170,7 +1183,7 @@ document.getElementById('brandSide').addEventListener('click', function(e){
   var t=e.target.closest('[data-bi]'); if(!t) return;
   var bl=brandList(currentCat);
   currentBrand=bl[parseInt(t.getAttribute('data-bi'),10)];
-  document.getElementById('searchInput').value='';
+  document.getElementById('searchInput').value=''; syncSearchClear();
   renderBrands(); renderModels();
 });
 document.getElementById('modelList').addEventListener('click', function(e){
@@ -1330,7 +1343,7 @@ function cartCheckout(){
 updateCartBadge();
 if(window.location.hash==='#sync') showDrawer('syncDrawer');
 
-renderBrands(); renderModels();
+renderBrands(); renderModels(); syncSearchClear();
 pullPrices();
 </script>
 
