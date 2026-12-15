@@ -233,7 +233,39 @@ body { background:#fbf6f1 !important; }
 .price-wrap { background:#fff !important; }
 .f-add { background:#f76707 !important; }
 .a-btn.solid, .a-form .save { background:#f76707 !important; }
-.mine-body { padding-bottom:34px !important; } .home-body { padding-bottom:30px !important; } .home-note { text-align:center !important; letter-spacing:4px !important; color:#c0b1a6 !important; font-size:12px !important; padding:26px 0 8px !important; }</style>
+.mine-body { padding-bottom:34px !important; } .home-body { padding-bottom:30px !important; } .home-note { text-align:center !important; letter-spacing:4px !important; color:#c0b1a6 !important; font-size:12px !important; padding:26px 0 8px !important; }
+
+/* ===== 回收车 ===== */
+.tabbar .tab { position:relative; }
+.tab-badge { position:absolute; top:-3px; left:50%; margin-left:5px; min-width:16px; height:16px; line-height:16px; padding:0 4px; border-radius:9px; background:#f76707; color:#fff; font-size:10px; font-weight:700; text-align:center; box-shadow:0 2px 6px rgba(247,103,7,.4); }
+.hd-clear { font-size:12.5px; color:#c0b1a6; padding:4px 2px; }
+.cart-body { flex:1 1 auto; overflow-y:auto; padding:10px 12px 16px; background:transparent; }
+.cart-body::-webkit-scrollbar { display:none; }
+.cart-card { background:#fff; border-radius:18px; padding:14px 15px; margin-bottom:10px; box-shadow:0 6px 20px rgba(190,120,60,.07); }
+.cc-top { display:flex; align-items:center; gap:10px; }
+.cc-ico { width:38px; height:38px; border-radius:12px; background:#fdf0e7; color:#e8590c; display:flex; align-items:center; justify-content:center; flex:none; }
+.cc-ico svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.cc-name { flex:1; min-width:0; font-size:14px; font-weight:700; color:#2f2118; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cc-del { font-size:12px; color:#c0b1a6; padding:2px 2px 2px 8px; }
+.cc-mid { display:flex; align-items:center; justify-content:space-between; margin-top:12px; }
+.cc-grade { font-size:12px; color:#a89a90; }
+.cc-price { font-size:15px; font-weight:700; color:#d9480f; }
+.cc-price i { font-size:11px; font-style:normal; color:#b0a299; font-weight:400; margin-left:2px; }
+.cc-bot { display:flex; align-items:center; justify-content:space-between; margin-top:10px; padding-top:10px; border-top:1px solid #f8f1eb; }
+.cc-sum { font-size:12px; color:#a89a90; }
+.cc-sum b { color:#2f2118; font-size:14px; }
+.cart-empty { text-align:center; padding:76px 0 30px; }
+.cart-empty .ce-ico { width:76px; height:76px; border-radius:50%; background:#fff; margin:0 auto 18px; display:flex; align-items:center; justify-content:center; color:#e8dcd2; box-shadow:0 6px 20px rgba(190,120,60,.07); }
+.cart-empty .ce-ico svg { width:34px; height:34px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.cart-empty p { font-size:13px; color:#a89a90; line-height:1.8; margin:0 0 20px; }
+.cart-empty button { border:none; background:#f76707; color:#fff; font-size:13.5px; font-weight:700; padding:11px 28px; border-radius:14px; }
+.cart-foot { flex:none; display:flex; align-items:center; gap:12px; padding:10px 14px 12px; background:#fff; box-shadow:0 -6px 20px rgba(190,120,60,.09); }
+.cf-sum { flex:1; min-width:0; }
+.cf-sum span { display:block; font-size:11.5px; color:#a89a90; }
+.cf-sum span b { color:#2f2118; font-size:13px; }
+.cf-sum .cf-price { font-size:12px; color:#a89a90; margin-top:3px; }
+.cf-sum .cf-price b { font-size:18px; color:#d9480f; font-weight:800; }
+.cf-btn { border:none; background:#f76707; color:#fff; font-size:14.5px; font-weight:700; letter-spacing:.5px; padding:13px 26px; border-radius:15px; box-shadow:0 6px 16px rgba(247,103,7,.28); }</style>
 </head>
 <body>
 
@@ -404,9 +436,28 @@ body { background:#fbf6f1 !important; }
   </div>
 </div>
 
+<!-- 回收车 -->
+<div class="screen hidden" id="cartScreen">
+  <div class="header">
+    <div class="hd-row">
+      <div class="hd-back" onclick="goHome()">‹</div>
+      <div class="title">回收车</div>
+      <div class="hd-clear" onclick="cartClear()">清空</div>
+    </div>
+  </div>
+  <div class="cart-body" id="cartBody"></div>
+  <div class="cart-foot">
+    <div class="cf-sum">
+      <span>合计 <b id="cartQty">0</b> 台</span>
+      <span class="cf-price">预估 ¥<b id="cartTotal">0</b></span>
+    </div>
+    <button class="cf-btn" onclick="cartCheckout()">提交回收单</button>
+  </div>
+</div>
+
 <div class="tabbar">
   <div class="tab on" id="tabHome" onclick="goHome()"><svg class="ico" viewBox="0 0 24 24"><path d="M3.6 10.6L12 3.6l8.4 7"/><path d="M5.8 9.4V20h12.4V9.4"/></svg>首页</div>
-  <div class="tab" id="tabOrder" onclick="openList()"><svg class="ico" viewBox="0 0 24 24"><path d="M5.2 8h13.6l-1 12.4H6.2L5.2 8z"/><path d="M8.8 8V6.2a3.2 3.2 0 016.4 0V8"/></svg>去下单</div>
+  <div class="tab" id="tabCart" onclick="openCart()"><svg class="ico" viewBox="0 0 24 24"><circle cx="9.4" cy="20" r="1.5"/><circle cx="17.6" cy="20" r="1.5"/><path d="M2.6 3.6h2.6l2.5 11.2h10.2"/><path d="M6.8 6.6h13l-1.8 7.2H7.7"/></svg>回收车<span class="tab-badge" id="cartBadge" style="display:none">0</span></div>
   <div class="tab" id="tabMine" onclick="openMine()"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.6 20.2c0-3.7 3.3-6.2 7.4-6.2s7.4 2.5 7.4 6.2"/></svg>我的</div>
   </div>
 
@@ -422,7 +473,7 @@ body { background:#fbf6f1 !important; }
   </div>
   <div class="d-foot">
     <span class="f-close" onclick="closeAll()">关闭</span>
-    <button class="f-add" onclick="submitSelected()">提交回收单</button>
+    <button class="f-add" onclick="submitSelected()">加入回收车</button>
   </div>
 </div>
 
@@ -673,44 +724,44 @@ function renderGrade(){
 }
 function submitSelected(){
   if(!curModel){ showToast('请先选择机型'); return; }
-  var m=DATA[curModel.brand][curModel.index], gs=gradesOf(m), cnt=0, total=0, parts=[];
+  var m=DATA[currentCat][curModel.brand][curModel.index], gs=gradesOf(m), cnt=0, total=0;
   if(gs.length && !gs.some(function(g){ return g.price>0; })){ showToast('该机型暂未定价，请联系客服'); return; }
   for(var i=0;i<gs.length;i++){
     if(!(gs[i].price>0) && curQty[i]){ showToast('该机型暂未定价，请联系客服'); return; }
   }
+  for(var i=0;i<gs.length;i++){ if(curQty[i]){ cnt+=curQty[i]; total+=curQty[i]*gs[i].price; } }
+  if(!cnt){ showToast('请先给成色档位加数量'); return; }
+  var cart=cartAll();
   for(var i=0;i<gs.length;i++){
     var q=curQty[i]; if(!q) continue;
-    cnt += q; total += q*gs[i].price;
-    parts.push(gs[i].name+'×'+q);
+    var hit=-1;
+    for(var k=0;k<cart.length;k++){
+      if(cart[k].cat===currentCat && cart[k].model===m.name && cart[k].grade===gs[i].name){ hit=k; break; }
+    }
+    if(hit>=0){ cart[hit].qty += q; cart[hit].price = gs[i].price; }
+    else cart.push({cat:currentCat, brand:curModel.brand, model:m.name, grade:gs[i].name, price:gs[i].price, qty:q});
   }
-  if(!cnt){ showToast('请先给成色档位加数量'); return; }
-  var d=new Date();
-  var os=readLS(ORD_KEY,[])||[];
-  os.push({
-    id:'S'+d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())+pad2(d.getHours())+pad2(d.getMinutes()),
-    time:d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+' '+pad2(d.getHours())+':'+pad2(d.getMinutes()),
-    model:m.name, grade:parts.join('、'), qty:cnt, total:total
-  });
-  writeLS(ORD_KEY, os);
+  writeLS(CART_KEY, cart);
   for(var j=0;j<curQty.length;j++) curQty[j]=0;
-  renderGrade(); closeAll();
-  showToast('已提交回收单：共 '+cnt+' 台，预估 '+total+' 元');
+  renderGrade(); closeAll(); updateCartBadge();
+  showToast('已加入回收车：共 '+cnt+' 台，预估 '+total+' 元');
 }
 
 /* 页面切换 */
 function setTab(id){
-  var ids=['tabHome','tabOrder','tabMine'];
+  var ids=['tabHome','tabCart','tabMine'];
   for(var i=0;i<ids.length;i++){
     var el=document.getElementById(ids[i]);
     if(el) el.classList.toggle('on', ids[i]===id);
   }
 }
 function showScreen(id){
-  var screens=['homeScreen','listScreen','mineScreen'];
+  var screens=['homeScreen','listScreen','mineScreen','cartScreen'];
   for(var i=0;i<screens.length;i++){
     var el=document.getElementById(screens[i]);
     if(el) el.classList.toggle('hidden', screens[i]!==id);
   }
+  updateCartBadge();
 }
 function openList(focusSearch){
   if(typeof focusSearch==='string'){ openCat(focusSearch); return; }
@@ -1034,6 +1085,71 @@ document.getElementById('gdList').addEventListener('click', function(e){
   }
 });
 document.getElementById('mask').addEventListener('click', closeAll);
+
+/* ===== 回收车 ===== */
+var CART_KEY='recycle_cart_v1';
+function cartAll(){ var a=readLS(CART_KEY,null); return Array.isArray(a)?a:[]; }
+function cartQtyTotal(){ var c=cartAll(), n=0; for(var i=0;i<c.length;i++) n+=(c[i].qty||0); return n; }
+function cartAmount(){ var c=cartAll(), t=0; for(var i=0;i<c.length;i++) t+=(c[i].price||0)*(c[i].qty||0); return t; }
+function updateCartBadge(){
+  var el=document.getElementById('cartBadge'); if(!el) return;
+  var n=cartQtyTotal();
+  if(n>0){ el.textContent = n>99?'99+':n; el.style.display='block'; }
+  else { el.style.display='none'; }
+}
+function openCart(){ showScreen('cartScreen'); setTab('tabCart'); renderCart(); }
+function renderCart(){
+  var box=document.getElementById('cartBody'); if(!box) return;
+  var c=cartAll(), h='';
+  if(!c.length){
+    h='<div class="cart-empty"><div class="ce-ico"><svg viewBox="0 0 24 24"><circle cx="9.4" cy="20" r="1.5"/><circle cx="17.6" cy="20" r="1.5"/><path d="M2.6 3.6h2.6l2.5 11.2h10.2"/><path d="M6.8 6.6h13l-1.8 7.2H7.7"/></svg></div>'+
+      '<p>回收车还是空的<br>先去挑几台要出的机器吧</p><button onclick="openList()">去挑选机型</button></div>';
+  }else{
+    for(var i=0;i<c.length;i++){
+      var it=c[i];
+      h+='<div class="cart-card">'+
+        '<div class="cc-top"><div class="cc-ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.6" width="10" height="18.8" rx="2.4"/><path d="M10.6 5.4h2.8"/></svg></div>'+
+        '<div class="cc-name">'+esc(it.model)+'</div>'+
+        '<div class="cc-del" onclick="cartDel('+i+')">删除</div></div>'+
+        '<div class="cc-mid"><div class="cc-grade">'+esc(it.grade)+'</div><div class="cc-price">¥'+it.price+'<i>/台</i></div></div>'+
+        '<div class="cc-bot"><div class="cc-sum">小计 <b>¥'+((it.price||0)*(it.qty||0))+'</b></div>'+
+        '<div class="stepper"><button onclick="cartMinus('+i+')">-</button><span class="num">'+it.qty+'</span><button onclick="cartPlus('+i+')">+</button></div></div>'+
+      '</div>';
+    }
+  }
+  box.innerHTML=h;
+  document.getElementById('cartQty').textContent=cartQtyTotal();
+  document.getElementById('cartTotal').textContent=cartAmount();
+  updateCartBadge();
+}
+function cartPlus(i){ var c=cartAll(); if(!c[i]) return; c[i].qty=(c[i].qty||0)+1; writeLS(CART_KEY,c); renderCart(); }
+function cartMinus(i){ var c=cartAll(); if(!c[i]) return; c[i].qty=(c[i].qty||0)-1; if(c[i].qty<1) c.splice(i,1); writeLS(CART_KEY,c); renderCart(); }
+function cartDel(i){ var c=cartAll(); if(!c[i]) return; c.splice(i,1); writeLS(CART_KEY,c); renderCart(); showToast('已移出回收车'); }
+function cartClear(){
+  var c=cartAll(); if(!c.length){ showToast('回收车已经是空的'); return; }
+  if(!confirm('清空回收车里的全部机器？')) return;
+  writeLS(CART_KEY,[]); renderCart(); showToast('回收车已清空');
+}
+function cartCheckout(){
+  var c=cartAll(); if(!c.length){ showToast('回收车是空的'); return; }
+  var qty=cartQtyTotal(), total=cartAmount(), parts=[], uniq=[], seen={};
+  for(var i=0;i<c.length;i++){
+    parts.push(c[i].model+' '+c[i].grade+'×'+c[i].qty);
+    if(!seen[c[i].model]){ seen[c[i].model]=1; uniq.push(c[i].model); }
+  }
+  var d=new Date(), os=readLS(ORD_KEY,[])||[];
+  os.push({
+    id:'S'+d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())+pad2(d.getHours())+pad2(d.getMinutes()),
+    time:d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+' '+pad2(d.getHours())+':'+pad2(d.getMinutes()),
+    model: uniq.length===1 ? uniq[0] : ('回收车 '+uniq.length+' 个机型'),
+    grade: parts.join('、'), qty:qty, total:total
+  });
+  writeLS(ORD_KEY, os); writeLS(CART_KEY, []);
+  renderCart(); renderMine();
+  showToast('已提交回收单：共 '+qty+' 台，预估 '+total+' 元');
+  setTimeout(openOrders, 700);
+}
+updateCartBadge();
 if(window.location.hash==='#sync') showDrawer('syncDrawer');
 
 renderBrands(); renderModels();
