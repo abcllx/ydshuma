@@ -1911,7 +1911,7 @@ function renderPcPage(){
     gp.gs.push(e);
   }
   if(!groups.length){
-    h+='<div class="pc-empty">'+(arr.length?'没有符合筛选条件的变动':'自 '+(PHIST.start||'')+' 起开始记录报价，暂未出现调价。<br>每次更新报价后，这里自动列出每个机型的涨跌明细。')+'</div>';
+    h+='<div class="pc-empty">'+(arr.length?'没有符合筛选条件的变动':'已为 '+Object.keys(PHIST.m||{}).length+' 台机型建立报价基准（'+(PHIST.start||'')+'）。<br>之后每次更新报价，涨跌都会自动出现在这里，机型详情里也能看到每档的涨跌记录。')+'</div>';
   }else{
     if(groups.length>200) groups=groups.slice(0,200);
     var day='';
