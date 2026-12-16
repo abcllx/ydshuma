@@ -756,7 +756,13 @@ var STORE_KEY = 'recycle_price_data_v2';
 var DATA = loadData();
 var CATS = Object.keys(DATA);
 var currentCat = CATS[0];
-var currentBrand = Object.keys(DATA[currentCat]||{})[0];
+var DEFAULT_BRAND = {'环保手机报价':'vivo'};
+function pickBrand(cat){
+  var ks = Object.keys(DATA[cat]||{}), want = DEFAULT_BRAND[cat];
+  if(want){ for(var i=0;i<ks.length;i++){ if(String(ks[i]).toLowerCase()===String(want).toLowerCase()) return ks[i]; } }
+  return ks[0];
+}
+var currentBrand = pickBrand(currentCat);
 var curModel = null;
 var curQty = [];
 
@@ -851,7 +857,7 @@ function renderCats(){
 }
 function renderBrands(){
   var box=document.getElementById('brandSide'), brands=brandList(currentCat), h='';
-  if(brands.length && brands.indexOf(currentBrand)<0) currentBrand=brands[0];
+  if(brands.length && brands.indexOf(currentBrand)<0){ var _pb=pickBrand(currentCat); currentBrand=(brands.indexOf(_pb)>=0?_pb:brands[0]); }
   for(var i=0;i<brands.length;i++) h += '<div class="brand-item '+(brands[i]===currentBrand?'on':'')+'" data-bi="'+i+'">'+esc(brands[i])+'</div>';
   box.innerHTML=h;
 }
@@ -1020,7 +1026,7 @@ function openCat(cat){
   if(!DATA[cat]) { showToast('该品类报价暂未配置'); return; }
   currentCat=cat;
   var brands=Object.keys(DATA[cat]||{});
-  currentBrand=brands[0];
+  currentBrand=pickBrand(cat);
   var si=document.getElementById('searchInput'); if(si) si.value=''; syncSearchClear();
   showScreen('listScreen'); setTab('tabHome');
   renderCats(); renderBrands(); renderModels();
@@ -1030,7 +1036,7 @@ function openBrand(cat, brand){
   var brands=Object.keys(DATA[cat]||{});
   if(!brands.length){ showToast('该品类还没有录入机型'); return; }
   currentCat=cat;
-  currentBrand=brand||brands[0];
+  currentBrand=brand||pickBrand(cat);
   var si=document.getElementById('searchInput'); if(si) si.value=''; syncSearchClear();
   showScreen('listScreen'); setTab('tabHome');
   renderCats(); renderBrands(); renderModels();
