@@ -1378,8 +1378,13 @@ function ovCloseTop(){
   if(k==='cart'){ goHome(); return true; }
   if(k==='list'){
     var si=document.getElementById('searchInput');
+    if(si && si.value){
+      si.value=''; try{ syncSearchClear(); renderModels(); }catch(e){}
+      try{ si.blur(); }catch(e){}
+      try{ shHide(); }catch(e){}
+      return true;
+    }
     if(si && document.activeElement===si){ try{ si.blur(); }catch(e){} try{ shHide(); }catch(e){} return true; }
-    if(si && si.value){ si.value=''; try{ syncSearchClear(); renderModels(); }catch(e){} return true; }
     goHome(); return true;
   }
   return false;
@@ -1390,6 +1395,7 @@ window.addEventListener('popstate', function(){
   ovCloseTop();
   ovGuardSync();                 // 还剩下浮层就再挡一条
 });
+window.addEventListener('pageshow', function(e){ if(e && e.persisted){ setTimeout(ovGuardSync, 0); } });
 
 /* 报价同步：仅导入后台导出的报价表 */
 function importSync(inp){
