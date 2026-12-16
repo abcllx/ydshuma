@@ -1096,6 +1096,7 @@ function showScreen(id){
     if(el) el.classList.toggle('hidden', screens[i]!==id);
   }
   updateCartBadge();
+  ovGuardSync();
 }
 function openList(focusSearch){
   if(typeof focusSearch==='string'){ openCat(focusSearch); return; }
@@ -1338,11 +1339,57 @@ function showDrawer(id){
   document.querySelectorAll('.drawer').forEach(function(d){ d.classList.remove('show'); });
   document.getElementById('mask').classList.add('show');
   document.getElementById(id).classList.add('show');
+  ovGuardSync();
 }
 function closeAll(){
   document.getElementById('mask').classList.remove('show');
   document.querySelectorAll('.drawer').forEach(function(d){ d.classList.remove('show'); });
+  ovGuardSync();
 }
+
+/* ===== 手机返回键：先关弹层 / 回上一页，不会一点返回就退出站点 ===== */
+var OV_GUARD = false;
+function ovOpenKind(){
+  if(document.querySelector('.drawer.show')) return 'drawer';
+  var ids=[['priceChangeScreen','change'],['noticeScreen','notice'],['cartScreen','cart'],['listScreen','list']];
+  for(var i=0;i<ids.length;i++){
+    var el=document.getElementById(ids[i][0]);
+    if(el && !el.classList.contains('hidden')) return ids[i][1];
+  }
+  return '';
+}
+function ovGuardOn(){
+  if(OV_GUARD) return;
+  try{ history.pushState({ydov:1}, ''); OV_GUARD=true; }catch(e){}
+}
+function ovGuardOff(){
+  if(!OV_GUARD) return;
+  OV_GUARD=false;
+  try{ history.back(); }catch(e){}
+}
+function ovGuardSync(){
+  if(ovOpenKind()) ovGuardOn(); else ovGuardOff();
+}
+function ovCloseTop(){
+  var k=ovOpenKind();
+  if(k==='drawer'){ closeAll(); return true; }
+  if(k==='change'){ backFromChange(); return true; }
+  if(k==='notice'){ showScreen('mineScreen'); return true; }
+  if(k==='cart'){ goHome(); return true; }
+  if(k==='list'){
+    var si=document.getElementById('searchInput');
+    if(si && document.activeElement===si){ try{ si.blur(); }catch(e){} try{ shHide(); }catch(e){} return true; }
+    if(si && si.value){ si.value=''; try{ syncSearchClear(); renderModels(); }catch(e){} return true; }
+    goHome(); return true;
+  }
+  return false;
+}
+window.addEventListener('popstate', function(){
+  if(!OV_GUARD) return;          // 没有我们的浮层记录 → 交给浏览器正常后退
+  OV_GUARD = false;              // 这条历史已被消费
+  ovCloseTop();
+  ovGuardSync();                 // 还剩下浮层就再挡一条
+});
 
 /* 报价同步：仅导入后台导出的报价表 */
 function importSync(inp){
