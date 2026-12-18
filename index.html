@@ -1711,7 +1711,7 @@ function cartCheckout(){
 updateCartBadge();
 if(window.location.hash==='#sync') showDrawer('syncDrawer');
 
-renderBrands(); renderModels(); syncSearchClear();
+renderBrands(); pruneBrandTiles(); renderModels(); syncSearchClear();
 pullPrices();
 
 /* ===== 搜索历史 ===== */
