@@ -125,6 +125,7 @@ button { font-family:inherit; }
 .svc-cell b { display:block; font-size:12.5px; color:#1a1a1a; font-weight:700; }
 .svc-cell span { display:block; font-size:10.5px; color:#9aa0a6; margin-top:6px; }
 .home-note { font-size:11px; color:#b3b9c0; line-height:1.8; padding:18px 4px 0; }
+.home-ver { text-align:center; font-size:11px; color:#ccd1d7; letter-spacing:.6px; padding:6px 0 0; }
 /* 我的 */
 .mine-body { flex:1 1 auto; overflow-y:auto; padding:8px 12px 26px; background:#f2f3f5; }
 .mine-body::-webkit-scrollbar{ display:none; }
@@ -583,6 +584,7 @@ body { background:#fbf6f1 !important; }
       <div class="svc-cell"><b>当场结算</b><span>验机即付款</span></div>
     </div>
     <div class="home-note">闲置归源，放心一点</div>
+    <div class="home-ver" id="homeVer">v5 · 2026-12-18 报价同步版</div>
   </div>
 </div>
 
@@ -1212,7 +1214,7 @@ function openAbout(){
     '<div class="faq"><b>源点回收</b><p>提供手机、数码相机、笔记本等数码设备的成色估价与回收服务，价格透明、当面质检、当面结算。</p>'+
     '<b>营业时间</b><p>'+esc(s.hours || '每天 9:00 - 21:00')+'</p>'+
     '<b>服务方式</b><p>上门取件 + 门店回收</p>'+
-    '<b>页面版本</b><p>2026-12-16 · 移动端返回键修复版（v4）</p></div>');
+    '<b>页面版本</b><p>2026-12-18 · 报价同步 + 品牌磁贴版（v5）</p></div>');
 }
 var SERVICE_KEY='recycle_service_v1';
 var REMOTE_SVC=null;
