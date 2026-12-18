@@ -40,33 +40,41 @@ button { font-family:inherit; }
 .cat-tab.on { background:#1a1a1a; color:#fff; font-weight:700; }
 /* 报价区 */
 .price-wrap { flex:1 1 auto; display:flex; min-height:0; background:#fff; margin:8px 12px 10px; border-radius:16px; overflow:hidden; position:relative; }
-.brand-side { flex:0 0 84px; background:#f7f8fa; overflow-y:auto; }
+.brand-side { flex:0 0 94px; background:#faf7f4; overflow-y:auto; border-right:1px solid #f2ebe5; }
 .brand-side::-webkit-scrollbar{ display:none; }
-.brand-item { padding:16px 6px; text-align:center; font-size:13px; color:#7c8388; position:relative; }
-.brand-item.on { background:#fff; color:#1a1a1a; font-weight:700; }
-.brand-item.on::before { content:""; position:absolute; left:0; top:50%; transform:translateY(-50%); width:3px; height:16px; background:#1a1a1a; border-radius:0 2px 2px 0; }
-.model-list { flex:1; overflow-y:auto; padding:0 18px 0 14px; }
+.brand-item { padding:15px 5px; text-align:center; font-size:13px; line-height:1.3; color:#8b8078; position:relative; word-break:break-word; transition:background .15s, color .15s; }
+.brand-item.on { background:#fff; color:#e2570b; font-weight:700; box-shadow:inset 0 0 0 1px #f6e7dc; border-radius:0 10px 10px 0; }
+.brand-item.on::before { content:""; position:absolute; left:0; top:50%; transform:translateY(-50%); width:3px; height:18px; background:#f76707; border-radius:0 3px 3px 0; }
+.model-list { flex:1; overflow-y:auto; padding:0 16px; scroll-behavior:smooth; }
 .model-list::-webkit-scrollbar{ display:none; }
 /* 字母索引条 */
-.alpha-bar { position:absolute; right:2px; top:46px; bottom:8px; width:16px; display:none; flex-direction:column; justify-content:center; align-items:center; z-index:6; }
-.alpha-bar span { font-size:10px; line-height:1.24; color:#c6cbd1; font-weight:700; cursor:pointer; }
-.alpha-bar span.act { color:#1a1a1a; }
-.alpha-bar span:hover { color:#1a1a1a; }
-.group-title { font-size:13px; font-weight:800; color:#1a1a1a; padding:16px 2px 6px; letter-spacing:1px; }
-.model { display:flex; align-items:center; padding:13px 2px; border-bottom:1px solid #f4f5f7; }
-.m-img { flex:0 0 44px; height:44px; border-radius:12px; margin-right:12px; display:flex; align-items:center; justify-content:center; background:#f4f5f7; color:#5a6067; }
+.group-title { font-size:12.5px; font-weight:800; color:#e2570b; padding:16px 2px 8px; letter-spacing:1px; position:sticky; top:0; background:#fff; z-index:2; }
+.search { position:relative; }
+.search-hist { position:absolute; left:0; right:0; top:calc(100% + 8px); background:#fff; border-radius:14px; box-shadow:0 12px 30px rgba(150,110,70,.18); padding:11px 13px 12px; display:none; z-index:30; text-align:left; }
+.search-hist.show { display:block; }
+.search-hist .sh-hd { display:flex; align-items:center; justify-content:space-between; font-size:11.5px; color:#b3a79c; margin-bottom:9px; letter-spacing:.3px; }
+.search-hist .sh-clear { color:#e2570b; font-size:11.5px; cursor:pointer; padding:2px 2px; }
+.search-hist .sh-tags { display:flex; flex-wrap:wrap; gap:8px; }
+.search-hist .sh-tag { max-width:100%; background:#faf7f4; color:#5d5148; font-size:12.5px; padding:7px 13px; border-radius:13px; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.search-hist .sh-tag:active { background:#fdeee3; color:#e2570b; }
+.search-hist .sh-empty { font-size:12px; color:#c0b6ac; padding:2px 0 4px; }
+.model { display:flex; align-items:center; padding:15px 2px; border-bottom:1px solid #f4f5f7; }
+.m-img img { width:100%; height:100%; object-fit:contain; border-radius:14px; background:#fff; }
+.gd-photo { text-align:center; padding:6px 0 10px; }
+.gd-photo img { max-width:132px; max-height:132px; object-fit:contain; }
+.m-img { flex:0 0 58px; height:58px; border-radius:14px; margin-right:13px; display:flex; align-items:center; justify-content:center; background:#f7f8fa; border:1px solid #f0f1f4; color:#5a6067; overflow:hidden; }
 .m-img svg { width:21px; height:21px; }
 .m-info { flex:1; min-width:0; }
-.m-name { font-size:14px; color:#1a1a1a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.m-name { font-size:14.5px; font-weight:600; color:#141414; line-height:1.38; white-space:normal; word-break:break-word; }
 .m-brand { display:inline-block; font-size:10px; font-weight:700; color:#e8590c; background:#fdf0e7; border-radius:5px; padding:1px 5px; margin-right:5px; vertical-align:1px; }
-.m-spec { font-size:11.5px; color:#a3a9b0; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.m-right { text-align:right; flex:0 0 auto; margin-left:8px; white-space:nowrap; }
-.m-price { color:#1a1a1a; font-weight:800; font-size:15px; white-space:nowrap; }
+
+.m-right { text-align:right; flex:0 0 auto; margin-left:10px; white-space:nowrap; display:flex; flex-direction:column; align-items:flex-end; }
+.m-price { color:#1a1a1a; font-weight:800; font-size:16px; line-height:1.2; white-space:nowrap; }
 .m-price .unit { font-size:11px; font-weight:400; color:#9096a0; }
 .m-price .lock { display:inline-block; font-size:11px; color:#7c8388; background:#f4f5f7; border-radius:8px; padding:2px 8px; font-weight:600; }
 .m-price .none { color:#c6cbd1; font-weight:700; font-size:14px; letter-spacing:1px; }
-.m-est { font-size:11px; color:#b3b9c0; margin-top:2px; }
-.m-add { margin-top:6px; background:#f4f5f7; color:#1a1a1a; border:none; font-size:11.5px; font-weight:700; padding:4px 14px; border-radius:11px; }
+
+.m-add { margin-top:8px; background:#fff; color:#e8590c; border:1px solid #ffd9c2; font-size:12px; font-weight:700; padding:5px 17px; border-radius:14px; }
 .stepper button[disabled] { color:#dcdcdc; background:#fbfbfb; }
 /* VIP / 账号 */
 .vip-state { background:#f7f8fa; border-radius:12px; padding:13px; font-size:12.5px; color:#3a4048; line-height:1.8; margin:8px 0 12px; }
@@ -102,6 +110,14 @@ button { font-family:inherit; }
 .b-tile:active { opacity:.55; transform:none; }
 .b-ico { width:34px; height:28px; display:flex; align-items:center; justify-content:center; color:#1a1a1a; background:transparent !important; border:none !important; box-shadow:none !important; }
 .b-ico svg { width:28px; height:28px; }
+.b-ico.has-photo { width:58px; height:58px; background:transparent !important; border:none !important; box-shadow:none !important; padding:0; overflow:visible; border-radius:0; }
+.b-ico.has-photo img { width:100%; height:100%; object-fit:contain; display:block; }
+.brand-grid { padding:16px 4px 14px !important; gap:16px 0 !important; }
+.brand-grid .b-tile { gap:5px; }
+.entry-ico.has-photo { width:58px; height:58px; background:transparent !important; border:none !important; }
+.entry-ico.has-photo img { width:100%; height:100%; object-fit:contain; display:block; }
+.entry { grid-template-columns:58px 1fr !important; column-gap:13px !important; }
+
 .b-name { font-size:12.5px; font-weight:500; color:#1a1a1a; white-space:nowrap; }
 .svc-row { display:flex; background:#fff; border-radius:16px; padding:17px 6px; margin-top:10px; }
 .svc-cell { flex:1; text-align:center; border-right:1px solid #f0f1f3; background:transparent !important; border-radius:0 !important; padding:0 !important; }
@@ -229,7 +245,7 @@ body { background:#fbf6f1 !important; }
 .group-title { color:#d9480f !important; }
 .model { border-bottom-color:#f8f1eb !important; }
 .m-name { color:#2f2118 !important; }
-.m-spec { color:#b0a299 !important; }
+
 .m-img { background:#fdf3ec !important; color:#e8590c !important; }
 .m-price { color:#d9480f !important; }
 .m-add { background:#fdf0e7 !important; color:#d9480f !important; }
@@ -278,7 +294,105 @@ body { background:#fbf6f1 !important; }
 .cf-sum span b { color:#2f2118; font-size:13px; }
 .cf-sum .cf-price { font-size:12px; color:#a89a90; margin-top:3px; }
 .cf-sum .cf-price b { font-size:18px; color:#d9480f; font-weight:800; }
-.cf-btn { border:none; background:#f76707; color:#fff; font-size:14.5px; font-weight:700; letter-spacing:.5px; padding:13px 26px; border-radius:15px; box-shadow:0 6px 16px rgba(247,103,7,.28); }</style>
+.cf-btn { border:none; background:#f76707; color:#fff; font-size:14.5px; font-weight:700; letter-spacing:.5px; padding:13px 26px; border-radius:15px; box-shadow:0 6px 16px rgba(247,103,7,.28); }
+.entry-grid { grid-template-columns:repeat(3,1fr) !important; gap:10px !important; }
+.entry { display:flex !important; flex-direction:column; align-items:center; grid-template-columns:none !important; row-gap:0 !important;
+         padding:13px 6px 11px !important; border-radius:16px !important; column-gap:0 !important; }
+.entry-ico { width:52px !important; height:52px !important; grid-column:auto !important; grid-row:auto !important; margin-bottom:6px; }
+.entry-ico img { width:100%; height:100%; object-fit:contain; display:block; }
+.entry-name { grid-column:auto !important; grid-row:auto !important; font-size:12.5px !important; font-weight:600 !important; text-align:center; line-height:1.25; }
+.entry-sub { display:none !important; }
+
+/* 入口卡装饰 */
+.entry { position:relative; overflow:hidden; }
+.entry::before { content:''; position:absolute; left:50%; top:4px; transform:translateX(-50%); width:76px; height:76px; border-radius:50%;
+  background:radial-gradient(circle at 50% 45%, var(--tint,#eef3ff) 0%, rgba(255,255,255,0) 70%); pointer-events:none; }
+.entry-ico { position:relative; z-index:1; }
+.entry-tag { position:absolute; top:7px; right:7px; z-index:2; font-size:9px; line-height:1; padding:3px 5px; border-radius:7px;
+  background:#fff0ea; color:#e2570b; font-weight:700; letter-spacing:.2px; }
+.entry-tag.soon { background:#f3f4f6; color:#9aa0a6; }
+.entry-sub { display:block !important; font-size:9.5px !important; color:#b5a89e !important; margin-top:3px; text-align:center;
+  line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; padding:0 2px; }
+/* 公告条 */
+.notice-bar { display:flex; align-items:center; gap:10px; margin-top:10px; padding:11px 13px; border-radius:14px;
+  background:linear-gradient(90deg,#fff2ef 0%,#fff6f2 60%,#fff8f4 100%); border:1px solid #ffe3d8; }
+.nb-tag { display:flex; align-items:center; gap:4px; color:#e8442f; flex:0 0 auto; }
+.nb-tag svg { width:16px; height:16px; }
+.nb-tag b { font-size:12.5px; font-weight:800; letter-spacing:.5px; }
+.nb-body { flex:1; min-width:0; }
+.nb-main { font-size:12.5px; color:#3b3230; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; transition:opacity .28s; }
+.nb-sub { font-size:11px; color:#e08a4a; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; transition:opacity .28s; }
+.nb-arr { color:#e8b9a8; font-size:16px; line-height:1; flex:0 0 auto; }
+/* 头像 */
+.mine-ava { background:#f4f1ee !important; overflow:hidden; }
+.mine-ava img { width:34px; height:34px; object-fit:contain; display:block; }
+
+/* 公告中心整页 */
+.nt-body { flex:1 1 auto; overflow-y:auto; padding:16px 12px 26px; background:#f2f3f5; }
+.nt-body::-webkit-scrollbar { display:none; }
+.nt-item { margin-bottom:18px; }
+.nt-date { text-align:center; font-size:12.5px; color:#8a9099; margin-bottom:9px; letter-spacing:.3px; }
+.nt-card { background:#fff; border-radius:12px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,.05); }
+.nt-banner { height:92px; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; font-size:32px;
+  letter-spacing:5px; font-style:italic; background:linear-gradient(135deg,#e01f1f 0%,#c11212 100%);
+  text-shadow:0 2px 7px rgba(0,0,0,.22); }
+.nt-banner.sm { font-size:25px; letter-spacing:3px; }
+.nt-banner.xs { font-size:21px; letter-spacing:1px; font-style:normal; }
+.nt-inner { padding:14px 15px 16px; }
+.nt-title { font-size:15px; font-weight:700; color:#1a1a1a; line-height:1.45; }
+.nt-text { font-size:13px; color:#5f6469; line-height:1.7; margin-top:8px; white-space:pre-wrap;
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.nt-card.open .nt-text { display:block; -webkit-line-clamp:unset; }
+.nt-more { font-size:11.5px; color:#c39a84; margin-top:9px; }
+.nt-empty { text-align:center; color:#9aa0a6; font-size:13px; padding:60px 0; }
+
+/* ===== 报价变动 / 历史涨跌 ===== */
+.m-chg { margin-top:5px; display:flex; justify-content:flex-end; align-items:center; gap:4px; white-space:nowrap; }
+.m-chg .chg { font-size:11px; font-weight:800; padding:1px 5px; border-radius:6px; line-height:1.5; }
+.m-chg .chg.up { color:#e03131; background:#fff1f0; }
+.m-chg .chg.down { color:#0b9e6f; background:#edfaf4; }
+.m-chg .chgd { font-size:10.5px; font-weight:700; color:#b0b6bd; }
+.gr-chg { display:inline-block; margin-left:7px; font-size:11px; font-weight:700; }
+.gr-chg.up { color:#e03131; }
+.gr-chg.down { color:#0b9e6f; }
+.pc-bar { display:flex; align-items:center; gap:8px; margin:8px 12px 0; padding:9px 12px; border-radius:12px;
+  background:linear-gradient(90deg,#fff6ef,#fffaf7); border:1px solid #ffe7d8; }
+.pc-bar .t { font-size:12.5px; font-weight:800; color:#c2410c; letter-spacing:.3px; flex:0 0 auto; }
+.pc-bar .s { flex:1; min-width:0; font-size:11.5px; color:#a08b7c; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pc-bar .arr { color:#e0b79f; font-size:15px; flex:0 0 auto; }
+.pc-body { flex:1 1 auto; overflow-y:auto; padding:8px 12px 96px; background:#f4f5f6; }
+.pc-body::-webkit-scrollbar { display:none; }
+.pc-stat { display:flex; gap:8px; margin:8px 0 10px; }
+.pc-stat i { flex:1; background:#fff; border-radius:12px; padding:10px 6px; text-align:center; font-style:normal; box-shadow:0 1px 6px rgba(0,0,0,.04); }
+.pc-stat b { display:block; font-size:16px; line-height:1.25; }
+.pc-stat span { font-size:11px; color:#8a9099; }
+.pc-row { display:flex; gap:7px; margin-bottom:8px; overflow-x:auto; padding-bottom:1px; }
+.pc-row::-webkit-scrollbar { display:none; }
+.pc-tab { flex:0 0 auto; font-size:12px; padding:6px 12px; border-radius:20px; background:#fff; color:#6b7280; border:1px solid #eceef1; }
+.pc-tab.on { background:#e2570b; color:#fff; border-color:#e2570b; font-weight:700; }
+.pc-day { font-size:12px; color:#9aa0a6; margin:14px 2px 7px; letter-spacing:.2px; }
+.pc-item { background:#fff; border-radius:12px; padding:11px 12px; margin-bottom:8px; display:flex; align-items:flex-start; gap:10px; box-shadow:0 1px 6px rgba(0,0,0,.04); }
+.pc-item .l { flex:1; min-width:0; }
+.pc-item .nm { font-size:13.5px; font-weight:700; color:#1d1d1f; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cgbox { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
+.cg { font-size:10.5px; font-weight:700; padding:1px 5px; border-radius:5px; line-height:1.7; color:#8a9099; background:#f4f5f7; }
+.cg.up { color:#e03131; background:#fff1f0; }
+.cg.down { color:#0b9e6f; background:#edfaf4; }
+.pc-item .r { flex:0 0 auto; text-align:right; }
+.pc-item .np { font-size:14px; font-weight:800; color:#1d1d1f; }
+.pc-item .op { font-size:10.5px; color:#b0b6bd; text-decoration:line-through; }
+.pc-item .dl { font-size:11.5px; font-weight:800; margin-top:2px; }
+.pc-item .dl.up { color:#e03131; }
+.pc-item .dl.down { color:#0b9e6f; }
+.pc-empty { text-align:center; color:#9aa0a6; font-size:13px; padding:52px 22px; line-height:1.9; }
+.hs-row { border:1px solid #f0f1f3; border-radius:10px; padding:9px 11px; margin-bottom:8px; }
+.hs-h { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+.hs-n { font-size:12.5px; font-weight:700; color:#1d1d1f; }
+.hs-p { font-size:14px; font-weight:800; color:#1d1d1f; }
+.hs-m { font-size:11px; color:#9aa0a6; margin-top:4px; line-height:1.6; }
+.hs-m .up { color:#e03131; font-weight:700; }
+.hs-m .down { color:#0b9e6f; font-weight:700; }
+</style>
 </head>
 <body>
 
@@ -294,40 +408,53 @@ body { background:#fbf6f1 !important; }
   </div>
   <div class="home-body">
     
-    <div class="sec-head"><span class="t">回收报价</span><span class="more">废板整机单价</span></div>
+    <div class="sec-head"><span class="t">回收报价</span><span class="more">按成色 · 多档报价</span></div>
     <div class="entry-grid">
-      <div class="entry" onclick="openCat('环保手机报价')">
-        <div class="entry-ico" style="background:#fff1ec">
-          <svg viewBox="0 0 24 24"><rect x="7" y="2.4" width="10" height="19.2" rx="2.4"/><path d="M10.6 18.3h2.8"/></svg>
-        </div>
-        <div class="entry-name">环保手机报价</div>
-        <div class="entry-sub">废板 · 整机回收价</div>
-        <span class="entry-go">进入报价 ›</span>
+      <div class="entry" onclick="openCat('环保手机报价')" style="--tint:#eef3ff">
+        <span class="entry-tag">主推</span>
+        <div class="entry-ico"><img src="tiles/br-entry-phone.png" alt="" loading="eager" decoding="async"></div>
+        <div class="entry-name">环保手机</div>
+        <div class="entry-sub">按成色 · 分档回收</div>
       </div>
-      <div class="entry" onclick="openCat('数码相机报价')">
-        <div class="entry-ico" style="background:#eef4ff">
-          <svg viewBox="0 0 24 24"><path d="M3 8.6a2 2 0 012-2h2.1l1.5-2.2h6.8l1.5 2.2H19a2 2 0 012 2v9.8a2 2 0 01-2 2H5a2 2 0 01-2-2V8.6z"/><circle cx="12" cy="13.2" r="3.5"/></svg>
-        </div>
-        <div class="entry-name">数码相机报价</div>
-        <div class="entry-sub">相机回收估价</div>
-        <span class="entry-go">进入报价 ›</span>
+      <div class="entry" onclick="soonCat('平板')" style="--tint:#f4effc">
+        <span class="entry-tag soon">新</span>
+        <div class="entry-ico"><img src="tiles/br-tablet.png" alt="" loading="eager" decoding="async"></div>
+        <div class="entry-name">平板回收</div>
+        <div class="entry-sub">报价整理中</div>
       </div>
-      <div class="entry" onclick="openCat('新机靓机报价')">
-        <div class="entry-ico" style="background:#fff6e6">
-          <svg viewBox="0 0 24 24"><path d="M12 3.4l2.7 5.55 6.1.86-4.42 4.27 1.05 6.06L12 17.27l-5.43 2.87 1.05-6.06L3.2 9.81l6.1-.86L12 3.4z"/></svg>
-        </div>
-        <div class="entry-name">新机靓机报价</div>
-        <div class="entry-sub">准新机 · 靓机回收</div>
-        <span class="entry-go">进入报价 ›</span>
+      <div class="entry" onclick="soonCat('手表')" style="--tint:#eefaf5">
+        <span class="entry-tag soon">新</span>
+        <div class="entry-ico"><img src="tiles/br-watch.png" alt="" loading="eager" decoding="async"></div>
+        <div class="entry-name">手表回收</div>
+        <div class="entry-sub">报价整理中</div>
       </div>
-      <div class="entry" onclick="openCat('笔记本报价')">
-        <div class="entry-ico" style="background:#eafaf1">
-          <svg viewBox="0 0 24 24"><rect x="2.6" y="4.8" width="18.8" height="11.6" rx="2"/><path d="M1.8 19.6h20.4"/></svg>
-        </div>
-        <div class="entry-name">笔记本报价</div>
-        <div class="entry-sub">笔记本回收估价</div>
-        <span class="entry-go">进入报价 ›</span>
+      <div class="entry" onclick="openCat('数码相机报价')" style="--tint:#fff5e8">
+        <span class="entry-tag">高价</span>
+        <div class="entry-ico"><img src="tiles/br-canon.png" alt="" loading="eager" decoding="async"></div>
+        <div class="entry-name">数码相机</div>
+        <div class="entry-sub">单反 · 微单 · 镜头</div>
       </div>
+      <div class="entry" onclick="openCat('笔记本报价')" style="--tint:#eef7ff">
+        <span class="entry-tag">整机</span>
+        <div class="entry-ico"><img src="tiles/br-macbook.png" alt="" loading="eager" decoding="async"></div>
+        <div class="entry-name">笔记本</div>
+        <div class="entry-sub">轻薄本 · 游戏本</div>
+      </div>
+      <div class="entry" onclick="openCat('新机靓机报价')" style="--tint:#fff0ec">
+        <span class="entry-tag">热门</span>
+        <div class="entry-ico"><img src="tiles/br-entry-new.png" alt="" loading="eager" decoding="async"></div>
+        <div class="entry-name">新机靓机</div>
+        <div class="entry-sub">准新机 · 靓机</div>
+      </div>
+
+    </div>
+    <div class="notice-bar" onclick="openNotice()">
+      <div class="nb-tag"><svg viewBox="0 0 24 24"><path d="M3.6 9.4v5.2h3.2l7.2 4.2V5.2L6.8 9.4H3.6z"/><path d="M17.6 8.4a5.2 5.2 0 010 7.2"/></svg><b>公告</b></div>
+      <div class="nb-body">
+        <div class="nb-main" id="nbMain">上门回收 · 到店回收 正常服务</div>
+        <div class="nb-sub" id="nbSub">2026-12-16 09:30 · 点击查看</div>
+      </div>
+      <span class="nb-arr">›</span>
     </div>
     <div class="sec-head"><span class="t">按品牌查价</span><span class="more">点品牌直达机型</span></div>
     <div class="brand-grid">
@@ -471,6 +598,7 @@ body { background:#fbf6f1 !important; }
       <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.4"/><path d="M15.6 15.6L20 20"/></svg>
       <input id="searchInput" placeholder="搜索品牌 / 型号，快速查价" oninput="renderModels(); syncSearchClear();">
       <span class="s-clear" id="searchClear" onclick="clearSearch()">×</span>
+      <div class="search-hist" id="searchHist"></div>
     </div>
     <div class="cat-tabs" id="catTabs">
       <div class="cat-tab on" data-cat="环保手机报价" onclick="openCat('环保手机报价')">环保手机报价</div>
@@ -480,10 +608,15 @@ body { background:#fbf6f1 !important; }
     </div>
   </div>
 
+  <div class="pc-bar" onclick="openPriceChange()">
+    <span class="t">📈 报价变动</span>
+    <span class="s" id="pcBarHint">近 7 日暂无调价</span>
+    <span class="arr">›</span>
+  </div>
+
   <div class="price-wrap">
     <div class="brand-side" id="brandSide"></div>
     <div class="model-list" id="modelList"></div>
-    <div class="alpha-bar" id="alphaBar"></div>
   </div>
 </div>
 
@@ -498,7 +631,7 @@ body { background:#fbf6f1 !important; }
   </div>
   <div class="mine-body">
     <div class="mine-card" onclick="onAccountClick()">
-      <div class="mine-ava"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.6 20.2c0-3.7 3.3-6.2 7.4-6.2s7.4 2.5 7.4 6.2"/></svg></div>
+      <div class="mine-ava"><img src="tiles/logo-mono.png" alt="源点回收"></div>
       <div style="flex:1;min-width:0">
         <div class="mine-name" id="mineName">未设置昵称</div>
         <div class="mine-phone" id="minePhone">点击设置昵称和手机号</div>
@@ -511,6 +644,14 @@ body { background:#fbf6f1 !important; }
       <div class="mine-stat"><b id="stAmount">0</b><span>累计预估(元)</span></div>
     </div>
     <div class="mine-menu">
+      <div class="mine-item" onclick="openNotice()">
+        <div class="mi-ico"><svg viewBox="0 0 24 24"><path d="M3.6 9.4v5.2h3.2l7.2 4.2V5.2L6.8 9.4H3.6z"/><path d="M17.6 8.4a5.2 5.2 0 010 7.2"/></svg></div>
+        <div class="mi-t">公告中心</div><span class="mi-v" id="miNoticeHint">最新动态</span><span class="mi-arr">›</span>
+      </div>
+      <div class="mine-item" onclick="openPriceChange()">
+        <div class="mi-ico"><svg viewBox="0 0 24 24"><path d="M3.4 17.6l5.6-5.8 3.4 2.8 6.4-7"/><path d="M15.2 7.2h4.6v4.6"/></svg></div>
+        <div class="mi-t">报价变动</div><span class="mi-v" id="miChgHint">—</span><span class="mi-arr">›</span>
+      </div>
       <div class="mine-item" onclick="openVip()">
         <div class="mi-ico"><svg viewBox="0 0 24 24"><path d="M4.2 16.6L3 6.6l4.8 3.6L12 5l4.2 5.2L21 6.6l-1.2 10H4.2z"/><path d="M4.8 19.4h14.4"/></svg></div>
         <div class="mi-t">VIP 会员</div><span class="mi-v" id="miVipHint">—</span><span class="mi-arr">›</span>
@@ -536,8 +677,43 @@ body { background:#fbf6f1 !important; }
         <div class="mi-t">关于我们</div><span class="mi-arr">›</span>
       </div>
     </div>
-    <div class="home-note">昵称、地址与回收单都保存在本机浏览器，换设备不会同步。</div>
   </div>
+</div>
+
+
+<!-- 公告中心 -->
+<div class="screen hidden" id="noticeScreen">
+  <div class="header">
+    <div class="hd-row">
+      <div class="hd-back" onclick="showScreen('mineScreen')">‹</div>
+      <div class="title">公告中心</div>
+      <div style="width:30px"></div>
+    </div>
+  </div>
+  <div class="nt-body" id="noticeBody"></div>
+</div>
+
+<!-- 报价变动 -->
+<div class="screen hidden" id="priceChangeScreen">
+  <div class="header">
+    <div class="hd-row">
+      <div class="hd-back" onclick="backFromChange()">‹</div>
+      <div class="title">报价变动</div>
+      <div style="width:30px"></div>
+    </div>
+    <div class="pc-row" id="pcDir" style="margin-top:6px">
+      <div class="pc-tab on" data-f="all" onclick="setPcFilter('all')">全部</div>
+      <div class="pc-tab" data-f="up" onclick="setPcFilter('up')">只看涨价</div>
+      <div class="pc-tab" data-f="down" onclick="setPcFilter('down')">只看降价</div>
+    </div>
+    <div class="pc-row" id="pcCat">
+      <div class="pc-tab on" data-f="all" onclick="setPcFilter('all')">全部品类</div>
+      <div class="pc-tab" data-f="环保手机报价" onclick="setPcFilter('环保手机报价')">环保手机</div>
+      <div class="pc-tab" data-f="数码相机报价" onclick="setPcFilter('数码相机报价')">数码相机</div>
+      <div class="pc-tab" data-f="笔记本报价" onclick="setPcFilter('笔记本报价')">笔记本</div>
+    </div>
+  </div>
+  <div class="pc-body" id="pcBody"></div>
 </div>
 
 <!-- 回收车 -->
@@ -571,13 +747,23 @@ body { background:#fbf6f1 !important; }
 <div class="drawer" id="gradeDrawer">
   <div class="d-head"><span id="gdTitle">机型</span><span class="close" onclick="closeAll()">&times;</span></div>
   <div class="d-body">
-    <div class="g-links"><span class="lb">等级说明</span><span onclick="showToast('成色以当面质检结果为准')">查看历史价格 &gt;</span></div>
+    <div class="g-links"><span class="lb">等级说明</span><span onclick="openHist()">历史涨跌记录 &gt;</span></div>
     <div class="sec-title">输入数量</div>
     <div id="gdList"></div>
   </div>
   <div class="d-foot">
     <span class="f-close" onclick="closeAll()">关闭</span>
     <button class="f-add" onclick="submitSelected()">加入记事本</button>
+  </div>
+</div>
+
+<!-- 历史价格 -->
+<div class="drawer" id="histDrawer">
+  <div class="d-head"><span id="hsTitle">历史价格</span><span class="close" onclick="closeAll()">&times;</span></div>
+  <div class="d-body" id="hsBody"></div>
+  <div class="d-foot">
+    <span class="f-close" onclick="closeAll()">关闭</span>
+    <button class="f-add" onclick="openPriceChange()">看全部变动</button>
   </div>
 </div>
 
@@ -660,7 +846,13 @@ var STORE_KEY = 'recycle_price_data_v2';
 var DATA = loadData();
 var CATS = Object.keys(DATA);
 var currentCat = CATS[0];
-var currentBrand = Object.keys(DATA[currentCat]||{})[0];
+var DEFAULT_BRAND = {'环保手机报价':'vivo'};
+function pickBrand(cat){
+  var ks = Object.keys(DATA[cat]||{}), want = DEFAULT_BRAND[cat];
+  if(want){ for(var i=0;i<ks.length;i++){ if(String(ks[i]).toLowerCase()===String(want).toLowerCase()) return ks[i]; } }
+  return ks[0];
+}
+var currentBrand = pickBrand(currentCat);
 var curModel = null;
 var curQty = [];
 
@@ -684,18 +876,21 @@ function showToast(t){
   var e=document.getElementById('toast'); e.textContent=t; e.classList.add('show');
   clearTimeout(window.__tt); window.__tt=setTimeout(function(){ e.classList.remove('show'); },1800);
 }
-/* 前台只展示「废板-整机」这一档报价；其余成色档位仍保留在数据与后台中，随时可恢复 */
-var ONLY_GRADE = '废板-整机';
+/* 前台展示机型的全部成色档位（价格为 0 的档位自动隐藏） */
 function gradesOf(m){
-  var out=[], gs=(m&&m.grades)||[];
-  for(var i=0;i<gs.length;i++){ if(gs[i].name===ONLY_GRADE) out.push(gs[i]); }
-  if(!out.length && gs.length) out.push(gs[gs.length-1]);
-  return out;
+  var gs=(m&&m.grades)||[], out=[];
+  for(var i=0;i<gs.length;i++){ if((gs[i].price||0)>0) out.push(gs[i]); }
+  return out.length?out:gs.slice(0);
 }
 function topPrice(m){ var p=0, g=gradesOf(m); for(var i=0;i<g.length;i++){ if(g[i].price>p) p=g[i].price; } return p; }
+function lowPrice(m){
+  var p=0, g=gradesOf(m);
+  for(var i=0;i<g.length;i++){ var v=g[i].price||0; if(v>0 && (!p || v<p)) p=v; }
+  return p;
+}
 function priceHtml(m){
-  var p=topPrice(m);
-  if(p>0) return p+' 元<span class="unit"> / 台</span>';
+  var p=lowPrice(m);
+  if(p>0) return p+' <span class="unit">元起</span>';
   return '<span class="none">询价</span>';
 }
 /* 列表统一使用简洁线稿图标，按品类切换 */
@@ -710,6 +905,17 @@ var CAMERA_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="#9aa0a6" stroke-w
 var LAPTOP_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="#9aa0a6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+
   '<rect x="4.2" y="5.4" width="15.6" height="10.4" rx="1.8"/>'+
   '<path d="M2.4 18.6h19.2"/></svg>';
+/* 机型照片：列表用压缩缩略图，成色面板用原图；加载失败先回退原图，再回退线稿图标 */
+function thumbOf(u){
+  return 'https://images.weserv.nl/?url=' + encodeURIComponent(u) + '&w=180&h=180&fit=contain&output=webp&q=75&il';
+}
+function mImgHtml(m, cat){
+  if(m && m.img){
+    return '<img src="'+esc(thumbOf(m.img))+'" alt="" loading="lazy" decoding="async" data-big="'+esc(m.img)+'"'+
+      ' onerror="if(this.dataset.big){this.src=this.dataset.big;delete this.dataset.big}else{this.parentNode.innerHTML=icoFor(\''+cat+'\')}">';
+  }
+  return icoFor(cat);
+}
 function icoFor(cat){
   if(cat==='数码相机报价') return CAMERA_ICO;
   if(cat==='笔记本报价') return LAPTOP_ICO;
@@ -718,9 +924,13 @@ function icoFor(cat){
 
 /* 首页展示但暂无机型的品牌（点进去为空列表，可后续补机型） */
 var EXTRA_BRANDS = {'环保手机报价':['realme','一加','魅族','努比亚','中兴','摩托罗拉','诺基亚','索尼','Pixel','ROG']};
+/* 冷门品牌挪到品牌栏最下面 */
+var BRAND_TAIL = ['360','8848'];
 function brandList(cat){
-  var real=Object.keys(DATA[cat]||{}), ex=EXTRA_BRANDS[cat]||[], out=real.slice();
-  for(var i=0;i<ex.length;i++){ if(out.indexOf(ex[i])<0) out.push(ex[i]); }
+  var real=Object.keys(DATA[cat]||{}), ex=EXTRA_BRANDS[cat]||[], out=[], i;
+  for(i=0;i<real.length;i++){ if(BRAND_TAIL.indexOf(real[i])<0) out.push(real[i]); }
+  for(i=0;i<ex.length;i++){ if(out.indexOf(ex[i])<0 && BRAND_TAIL.indexOf(ex[i])<0) out.push(ex[i]); }
+  for(i=0;i<real.length;i++){ if(BRAND_TAIL.indexOf(real[i])>=0) out.push(real[i]); }
   return out;
 }
 function renderCats(){
@@ -737,38 +947,20 @@ function renderCats(){
 }
 function renderBrands(){
   var box=document.getElementById('brandSide'), brands=brandList(currentCat), h='';
-  if(brands.length && brands.indexOf(currentBrand)<0) currentBrand=brands[0];
+  if(brands.length && brands.indexOf(currentBrand)<0){ var _pb=pickBrand(currentCat); currentBrand=(brands.indexOf(_pb)>=0?_pb:brands[0]); }
   for(var i=0;i<brands.length;i++) h += '<div class="brand-item '+(brands[i]===currentBrand?'on':'')+'" data-bi="'+i+'">'+esc(brands[i])+'</div>';
   box.innerHTML=h;
 }
-function normSearch(s){ return String(s||'').toLowerCase().replace(/[\s\-_~·．.,，、/\\（）()\[\]【】+*:：'"“”]/g,''); }
-function subSeq(hay,needle){ var i=0,j=0; while(i<hay.length&&j<needle.length){ if(hay.charAt(i)===needle.charAt(j)) j++; i++; } return j===needle.length; }
 function flatModels(){
-  var out=[], raw=(document.getElementById('searchInput').value||'').trim();
-  var segs=raw.split(/\s+/).map(normSearch).filter(Boolean);
-  var src=DATA[currentCat]||{}, brands=Object.keys(src), loose=[], split=[];
-  for(var si=0;si<segs.length;si++){
-    var mg=/^([a-z\u4e00-\u9fa5]+)(\d.*)$/.exec(segs[si]);
-    if(mg){ split.push(mg[1]); split.push(mg[2]); } else split.push(segs[si]);
-  }
-  function allIn(hay, arr){ for(var q=0;q<arr.length;q++){ if(hay.indexOf(arr[q])<0) return false; } return true; }
+  var out=[], kw=(document.getElementById('searchInput').value||'').trim().toLowerCase();
+  var src=DATA[currentCat]||{}, brands=Object.keys(src);
   for(var bi=0;bi<brands.length;bi++){
-    var b=brands[bi], arr2=src[b]||[];
-    for(var mi=0;mi<arr2.length;mi++){
-      var m=arr2[mi], hay=normSearch(b+m.name+(m.spec||''));
-      if(!segs.length){ out.push({brand:b,index:mi,model:m}); continue; }
-      if(allIn(hay,segs)){ out.push({brand:b,index:mi,model:m}); continue; }
-      if(segs.join('').length>=3 && allIn(hay,split)){ loose.push({brand:b,index:mi,model:m,rank:1}); continue; }
-      if(segs.join('').length>=4){
-        var ok2=true;
-        for(var sj=0;sj<segs.length;sj++){ if(!subSeq(hay,segs[sj])){ ok2=false; break; } }
-        if(ok2) loose.push({brand:b,index:mi,model:m,rank:2});
-      }
+    var b=brands[bi], arr=src[b]||[];
+    for(var mi=0;mi<arr.length;mi++){
+      var m=arr[mi];
+      if(kw && (b+m.name+(m.spec||'')).toLowerCase().indexOf(kw)<0) continue;
+      out.push({brand:b,index:mi,model:m});
     }
-  }
-  if(!out.length && loose.length){
-    loose.sort(function(a,b){ return (a.rank-b.rank) || (a.model.name.length-b.model.name.length); });
-    return loose;
   }
   return out;
 }
@@ -788,13 +980,14 @@ function renderModels(){
     h += '<div class="empty">'+tip+'</div>';
   }
   for(var k=0;k<list.length;k++){
-    var m=list[k].model, gl=gradesOf(m), gname=gl.length?gl[0].name:'回收价';
+    var m=list[k].model;
     var chip = (kw && m.name.indexOf(list[k].brand)!==0) ? '<span class="m-brand">'+esc(list[k].brand)+'</span>' : '';
     h += '<div class="model" data-mk="'+k+'">'+
-      '<div class="m-img">'+icoFor(currentCat)+'</div>'+
-      '<div class="m-info"><div class="m-name">'+chip+esc(m.name)+'</div><div class="m-spec">'+esc(m.spec||'')+'</div></div>'+
+      '<div class="m-img">'+mImgHtml(m,currentCat)+'</div>'+
+      '<div class="m-info"><div class="m-name">'+chip+esc(m.name)+'</div></div>'+
       '<div class="m-right"><div class="m-price">'+(unlocked? priceHtml(m) : '<span class="lock">VIP 可看</span>')+'</div>'+
-      '<div class="m-est">'+esc(gname)+'</div><button class="m-add" data-mk="'+k+'">查询</button></div></div>';
+      '<div class="m-chg">'+(unlocked? chgChip(currentCat,list[k].brand,m) : '')+'</div>'+
+      '<button class="m-add" data-mk="'+k+'">查询</button></div></div>';
   }
   box.innerHTML=h; box.__list=list;
   renderAlpha(list, box);
@@ -840,6 +1033,10 @@ function updateAlphaActive(){
 function openGrade(listIndex){
   var list=document.getElementById('modelList').__list||[];
   var it=list[listIndex]; if(!it) return;
+  try{
+    var kwv=(document.getElementById('searchInput').value||'').trim();
+    if(kwv) shAdd(kwv);
+  }catch(e){}
   curModel={brand:it.brand,index:it.index};
   var m=DATA[currentCat][it.brand][it.index];
   document.getElementById('gdTitle').textContent=m.name;
@@ -849,10 +1046,11 @@ function openGrade(listIndex){
 function renderGrade(){
   if(!curModel) return;
   var m=DATA[currentCat][curModel.brand][curModel.index], gs=gradesOf(m), h='';
+  if(m.img) h += '<div class="gd-photo"><img src="'+esc(m.img)+'" alt="" onerror="this.style.display=\'none\'"></div>';
   for(var i=0;i<gs.length;i++){
     var g=gs[i], priced=g.price>0, dis=priced?'':' disabled';
     h += '<div class="grade"><div class="g-r1"><div class="g-name">'+esc(g.name)+'<i class="tip">?</i></div></div>'+
-      '<div class="g-r2"><div class="g-price">回收价：<b>'+(priced?g.price:'无')+'</b>'+(priced?' 元 / 台':'')+'</div>'+
+      '<div class="g-r2"><div class="g-price">回收价：<b>'+(priced?g.price:'无')+'</b>'+(priced?' 元 / 台':'')+gradeChgHtml(g.name)+'</div>'+
       '<div class="stepper"><button data-gd="'+i+'"'+dis+'>-</button><span class="num" id="qn'+i+'">'+curQty[i]+'</span>'+
       '<button data-gu="'+i+'"'+dis+'>+</button></div></div></div>';
   }
@@ -892,12 +1090,13 @@ function setTab(id){
   }
 }
 function showScreen(id){
-  var screens=['homeScreen','listScreen','mineScreen','cartScreen'];
+  var screens=['homeScreen','listScreen','mineScreen','cartScreen','noticeScreen','priceChangeScreen'];
   for(var i=0;i<screens.length;i++){
     var el=document.getElementById(screens[i]);
     if(el) el.classList.toggle('hidden', screens[i]!==id);
   }
   updateCartBadge();
+  ovGuardSync();
 }
 function openList(focusSearch){
   if(typeof focusSearch==='string'){ openCat(focusSearch); return; }
@@ -919,7 +1118,7 @@ function openCat(cat){
   if(!DATA[cat]) { showToast('该品类报价暂未配置'); return; }
   currentCat=cat;
   var brands=Object.keys(DATA[cat]||{});
-  currentBrand=brands[0];
+  currentBrand=pickBrand(cat);
   var si=document.getElementById('searchInput'); if(si) si.value=''; syncSearchClear();
   showScreen('listScreen'); setTab('tabHome');
   renderCats(); renderBrands(); renderModels();
@@ -929,7 +1128,7 @@ function openBrand(cat, brand){
   var brands=Object.keys(DATA[cat]||{});
   if(!brands.length){ showToast('该品类还没有录入机型'); return; }
   currentCat=cat;
-  currentBrand=brand||brands[0];
+  currentBrand=brand||pickBrand(cat);
   var si=document.getElementById('searchInput'); if(si) si.value=''; syncSearchClear();
   showScreen('listScreen'); setTab('tabHome');
   renderCats(); renderBrands(); renderModels();
@@ -1012,7 +1211,8 @@ function openAbout(){
   showText('关于我们',
     '<div class="faq"><b>源点回收</b><p>提供手机、数码相机、笔记本等数码设备的成色估价与回收服务，价格透明、当面质检、当面结算。</p>'+
     '<b>营业时间</b><p>'+esc(s.hours || '每天 9:00 - 21:00')+'</p>'+
-    '<b>服务方式</b><p>上门取件 + 门店回收</p></div>');
+    '<b>服务方式</b><p>上门取件 + 门店回收</p>'+
+    '<b>页面版本</b><p>2026-12-16 · 移动端返回键修复版（v4）</p></div>');
 }
 var SERVICE_KEY='recycle_service_v1';
 var REMOTE_SVC=null;
@@ -1140,11 +1340,63 @@ function showDrawer(id){
   document.querySelectorAll('.drawer').forEach(function(d){ d.classList.remove('show'); });
   document.getElementById('mask').classList.add('show');
   document.getElementById(id).classList.add('show');
+  ovGuardSync();
 }
 function closeAll(){
   document.getElementById('mask').classList.remove('show');
   document.querySelectorAll('.drawer').forEach(function(d){ d.classList.remove('show'); });
+  ovGuardSync();
 }
+
+/* ===== 手机返回键：先关弹层 / 回上一页，不会一点返回就退出站点 ===== */
+var OV_GUARD = false;
+function ovOpenKind(){
+  if(document.querySelector('.drawer.show')) return 'drawer';
+  var ids=[['priceChangeScreen','change'],['noticeScreen','notice'],['cartScreen','cart'],['listScreen','list']];
+  for(var i=0;i<ids.length;i++){
+    var el=document.getElementById(ids[i][0]);
+    if(el && !el.classList.contains('hidden')) return ids[i][1];
+  }
+  return '';
+}
+function ovGuardOn(){
+  if(OV_GUARD) return;
+  try{ history.pushState({ydov:1}, ''); OV_GUARD=true; }catch(e){}
+}
+function ovGuardOff(){
+  if(!OV_GUARD) return;
+  OV_GUARD=false;
+  try{ history.back(); }catch(e){}
+}
+function ovGuardSync(){
+  if(ovOpenKind()) ovGuardOn(); else ovGuardOff();
+}
+function ovCloseTop(){
+  var k=ovOpenKind();
+  if(k==='drawer'){ closeAll(); return true; }
+  if(k==='change'){ backFromChange(); return true; }
+  if(k==='notice'){ showScreen('mineScreen'); return true; }
+  if(k==='cart'){ goHome(); return true; }
+  if(k==='list'){
+    var si=document.getElementById('searchInput');
+    if(si && si.value){
+      si.value=''; try{ syncSearchClear(); renderModels(); }catch(e){}
+      try{ si.blur(); }catch(e){}
+      try{ shHide(); }catch(e){}
+      return true;
+    }
+    if(si && document.activeElement===si){ try{ si.blur(); }catch(e){} try{ shHide(); }catch(e){} return true; }
+    goHome(); return true;
+  }
+  return false;
+}
+window.addEventListener('popstate', function(){
+  if(!OV_GUARD) return;          // 没有我们的浮层记录 → 交给浏览器正常后退
+  OV_GUARD = false;              // 这条历史已被消费
+  ovCloseTop();
+  ovGuardSync();                 // 还剩下浮层就再挡一条
+});
+window.addEventListener('pageshow', function(e){ if(e && e.persisted){ setTimeout(ovGuardSync, 0); } });
 
 /* 报价同步：仅导入后台导出的报价表 */
 function importSync(inp){
@@ -1181,14 +1433,114 @@ function applyRemote(o){
   if(!o||typeof o!=='object') return false;
   if(o.service&&typeof o.service==='object') REMOTE_SVC=o.service;
   if(o.vip&&typeof o.vip==='object') REMOTE_VIP=o.vip;
+  if(o.notices && o.notices.length){
+    NOTICES = o.notices;
+    nbIdx = 0; nbPaint(0);
+    if(!document.getElementById('noticeScreen').classList.contains('hidden')) renderNoticePage();
+  }
   var d=(o.data&&validData(o.data))?o.data:o;
   if(!validData(d)) return false;
   DATA=d; CATS=Object.keys(DATA);
   if(CATS.indexOf(currentCat)<0) currentCat=CATS[0];
   var bl=brandList(currentCat);
   if(bl.length&&bl.indexOf(currentBrand)<0) currentBrand=bl[0];
-  renderBrands(); renderModels();
+  renderBrands(); renderModels(); pruneBrandTiles();
   return true;
+}
+/* 品牌磁贴：数据里没有机型的品牌自动隐藏；名称与数据不一致时纠正跳转目标，避免点进空白页 */
+var TILE_ALIAS = {'ROG':'华硕','Pixel':'谷歌Google'};
+/* 品牌磁贴代表图：该品牌报价最高的有图机型（旗舰外观最像） */
+function brandPhoto(cat, key){
+  var bm=(DATA[cat]||{})[key]; if(!bm) return '';
+  var best='', bestP=-1;
+  for(var k in bm){
+    var m=bm[k]; if(!m || !m.img) continue;
+    if(/logo/i.test(m.img)) continue;   // 品牌logo图不要，只要真机图
+    var p=0; for(var i=0;i<(m.grades||[]).length;i++){ var v=m.grades[i].price||0; if(v>p) p=v; }
+    if(p>bestP){ bestP=p; best=m.img; }
+  }
+  return best;
+}
+/* 品牌磁贴实物图（手机品牌为抠好的透明底 PNG，相机/笔记本为白底产品图） */
+var TILE_PHOTO = {
+  '环保手机报价|vivo':'tiles/br-vivo.png',
+  '环保手机报价|OPPO':'tiles/br-oppo.png',
+  '环保手机报价|小米':'tiles/br-xiaomi.png',
+  '环保手机报价|华为':'tiles/br-huawei.png',
+  '环保手机报价|iPhone':'tiles/br-iphone.png',
+  '环保手机报价|三星':'tiles/br-samsung.png',
+  '环保手机报价|真我/realme':'tiles/br-realme.png',
+  '环保手机报价|一加':'tiles/br-oneplus.png',
+  '环保手机报价|魅族':'tiles/br-meizu.png',
+  '环保手机报价|努比亚':'tiles/br-nubia.png',
+  '环保手机报价|中兴':'tiles/br-zte.png',
+  '环保手机报价|摩托罗拉':'tiles/br-moto.png',
+  '环保手机报价|诺基亚':'tiles/br-nokia.png',
+  '环保手机报价|谷歌Google':'tiles/br-pixel.png',
+  '环保手机报价|华硕':'tiles/br-rog.png',
+  '数码相机报价|佳能':'tiles/br-canon.png',
+  '数码相机报价|尼康':'tiles/br-nikon.png',
+  '数码相机报价|索尼':'tiles/br-sony-cam.png',
+  '数码相机报价|富士':'tiles/br-fuji.png',
+  '数码相机报价|大疆':'tiles/br-dji.png',
+  '笔记本报价|联想':'tiles/br-lenovo.png',
+  '笔记本报价|苹果':'tiles/br-macbook.png',
+  '笔记本报价|戴尔':'tiles/br-dell.png',
+  '笔记本报价|惠普':'tiles/br-hp.png',
+  '笔记本报价|华硕':'tiles/br-asus.png',
+  '笔记本报价|华为':'tiles/br-huawei-pc.png'
+};
+/* 顶部四个回收入口的图 */
+var ENTRY_PHOTO = {
+  '环保手机报价':'tiles/br-entry-phone.png',
+  '数码相机报价':'tiles/br-canon.png',
+  '新机靓机报价':'tiles/br-entry-new.png',
+  '笔记本报价':'tiles/br-macbook.png',
+  '平板':'tiles/br-tablet.png',
+  '手表':'tiles/br-watch.png'
+};
+/* 尚未开通的品类 */
+function soonCat(name){
+  showToast(name + '回收报价正在整理，即将上线，可先微信估价');
+}
+
+/* 把顶部入口卡的线稿换成实物图 */
+function applyEntryPhotos(){
+  var els=document.querySelectorAll('.entry[onclick]');
+  for(var i=0;i<els.length;i++){
+    var mt=(els[i].getAttribute('onclick')||'').match(/open(?:Cat|Soon)\('([^']+)'\)/);
+    if(!mt) continue;
+    var ph=ENTRY_PHOTO[mt[1]]; if(!ph) continue;
+    var ico=els[i].querySelector('.entry-ico'); if(!ico) continue;
+    ico.className='entry-ico has-photo';
+    ico.removeAttribute('style');
+    ico.innerHTML='<img src="'+esc(ph)+'" alt="" loading="eager" decoding="async">';
+  }
+}
+function pruneBrandTiles(){
+  var tiles=document.querySelectorAll('.b-tile[onclick]');
+  for(var i=0;i<tiles.length;i++){
+    var t=tiles[i], mt=(t.getAttribute('onclick')||'').match(/openBrand\('([^']+)','([^']+)'\)/);
+    if(!mt) continue;
+    var cat=mt[1], br=mt[2], bm=DATA[cat]||{}, key='';
+    if(bm[br] && Object.keys(bm[br]).length){ key=br; }
+    else if(TILE_ALIAS[br] && bm[TILE_ALIAS[br]] && Object.keys(bm[TILE_ALIAS[br]]).length){ key=TILE_ALIAS[br]; }
+    else { for(var bk in bm){ if(bk!==br && (bk.indexOf(br)>=0 || br.indexOf(bk)>=0) && Object.keys(bm[bk]).length){ key=bk; break; } } }
+    if(key){
+      t.style.display='';
+      if(key!==br) t.setAttribute('onclick', "openBrand('"+cat+"','"+key+"')");
+      var ico=t.querySelector('.b-ico'), photo=TILE_PHOTO[cat+'|'+key]||brandPhoto(cat,key);
+      var isLocal = photo && (photo.charAt(0)==='/' || photo.indexOf('tiles/')===0);
+      if(ico && photo){
+        var keep=ico.innerHTML;
+        ico.className='b-ico has-photo';
+        ico.removeAttribute('style');
+        ico.innerHTML='<img src="'+esc(isLocal?photo:thumbOf(photo))+'" alt="" loading="lazy" decoding="async" data-big="'+esc(photo)+'"'+
+          ' onerror="if(this.dataset.big){this.src=this.dataset.big;delete this.dataset.big}else{this.parentNode.className=\'b-ico\';this.parentNode.innerHTML=this.dataset.svg||\'\'}">';
+        ico.firstChild.setAttribute('data-svg', keep.replace(/"/g,'&quot;'));
+      }
+    } else { t.style.display='none'; }
+  }
 }
 function pullPrices(){
   if(location.protocol!=='http:'&&location.protocol!=='https:') return;
@@ -1211,14 +1563,6 @@ document.getElementById('modelList').addEventListener('click', function(e){
   var t=e.target.closest('[data-mk]'); if(!t) return;
   if(!vipActive()){ openVip(); return; }
   openGrade(parseInt(t.getAttribute('data-mk'),10));
-});
-document.getElementById('alphaBar').addEventListener('click', function(e){
-  var L=e.target.getAttribute && e.target.getAttribute('data-lg'); if(!L) return;
-  var box=document.getElementById('modelList');
-  var el=box.querySelector('.model[data-lg="'+L+'"]'); if(!el) return;
-  var top=el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
-  box.scrollTop = Math.max(0, top-4);
-  updateAlphaActive();
 });
 document.getElementById('modelList').addEventListener('scroll', updateAlphaActive);
 document.getElementById('gdList').addEventListener('click', function(e){
@@ -1366,7 +1710,346 @@ if(window.location.hash==='#sync') showDrawer('syncDrawer');
 
 renderBrands(); renderModels(); syncSearchClear();
 pullPrices();
+
+/* ===== 搜索历史 ===== */
+var SH_KEY = 'yd_search_hist_v1';
+function shLoad(){ try{ var a=JSON.parse(localStorage.getItem(SH_KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function shSave(a){ try{ localStorage.setItem(SH_KEY, JSON.stringify(a.slice(0,10))); }catch(e){} }
+function shAdd(t){
+  t=(t||'').replace(/\s+/g,' ').trim(); if(!t||t.length>30) return;
+  var a=shLoad().filter(function(x){ return x!==t; });
+  a.unshift(t); shSave(a); shRender();
+}
+function shDel(t){
+  shSave(shLoad().filter(function(x){ return x!==t; })); shRender();
+}
+function shClearAll(){ try{ localStorage.removeItem(SH_KEY); }catch(e){} shRender(); }
+function shRender(){
+  var box=document.getElementById('searchHist'); if(!box) return;
+  var a=shLoad();
+  if(!a.length){ box.innerHTML='<div class="sh-hd"><span>搜索历史</span></div><div class="sh-empty">暂无搜索记录，搜过的型号会记在这里</div>'; return; }
+  var h='<div class="sh-hd"><span>搜索历史</span><span class="sh-clear" onclick="shClearAll()">清空</span></div><div class="sh-tags">';
+  for(var i=0;i<a.length;i++){
+    h += '<span class="sh-tag" data-t="'+esc(a[i])+'">'+esc(a[i])+'</span>';
+  }
+  h += '</div>';
+  box.innerHTML=h;
+}
+function shShow(){ var b=document.getElementById('searchHist'); if(!b) return; shRender(); b.className='search-hist show'; }
+function shHide(){ var b=document.getElementById('searchHist'); if(b) b.className='search-hist'; }
+function shPick(t){
+  var si=document.getElementById('searchInput'); if(!si) return;
+  si.value=t; renderModels(); syncSearchClear(); shAdd(t); shHide();
+}
+(function(){
+  var si=document.getElementById('searchInput'), box=document.getElementById('searchHist');
+  if(!si||!box) return;
+  si.addEventListener('focus', function(){ if(!si.value.trim()) shShow(); });
+  si.addEventListener('input', function(){ if(!si.value.trim()) shShow(); else shHide(); });
+  si.addEventListener('keydown', function(e){
+    if(e.key==='Enter'){ var v=si.value.trim(); if(v){ shAdd(v); shHide(); si.blur(); } }
+  });
+  box.addEventListener('mousedown', function(e){ e.preventDefault(); });
+  box.addEventListener('click', function(e){
+    var tag=e.target.closest ? e.target.closest('.sh-tag') : null;
+    if(tag){ shPick(tag.getAttribute('data-t')); e.stopPropagation(); return; }
+  });
+  document.addEventListener('click', function(e){
+    if(!e.target.closest || !e.target.closest('.search')) shHide();
+  });
+})();
+
+/* 入口卡图片已直接写在 HTML 中 */
+
+/* 公告：默认文案，后台发布后以 data.json 里的 notices 为准 */
+var NOTICES = [
+  { time:'2026-12-16 09:30', banner:'重要通知', title:'上门回收 · 到店回收 正常服务',
+    body:'长沙全城可约上门取件，最快 1 小时到家；到店回收随到随收。验机确认成色后当场打款，不满意可当场取消交易。' },
+  { time:'2026-12-15 18:00', banner:'报价升级', title:'新机靓机 支持按成色分档报价',
+    body:'准新机、靓机按成色分档估价，最高按 8 折收。页面价格为参考价，最终以后台报价表与当面质检结果为准，刷新页面即显示最新价。' },
+  { time:'2026-12-15 10:20', banner:'安全承诺', title:'隐私数据 当面清除不留存',
+    body:'回收前请先退出账号、关闭查找与锁屏密码；我们当面恢复出厂设置并清除数据，全程可监督，处理后不保留任何资料。' },
+  { time:'2026-12-14 16:40', banner:'品类上新', title:'数码相机 · 笔记本 均已支持估价',
+    body:'单反、微单、镜头、无人机，以及轻薄本、游戏本都已上线报价，按品牌型号直接查价；平板与手表报价整理中，上线后会在这里公告。' },
+  { time:'2026-12-14 09:00', banner:'服务时间', title:'客服在线 每天 9:00-21:00',
+    body:'非服务时间可在页面提交回收单，次日优先联系；急事可加客服微信留言，看到会第一时间回复。' }
+];
+var nbIdx = 0, nbTimer = null;
+
+function ntList(){ return (NOTICES || []).filter(function(n){ return n && n.title; }); }
+
+function nbPaint(i){
+  var arr = ntList(); if(!arr.length) return;
+  var a1 = document.getElementById('nbMain'), b1 = document.getElementById('nbSub');
+  if(!a1 || !b1) return;
+  a1.style.opacity = 0; b1.style.opacity = 0;
+  setTimeout(function(){
+    a1.textContent = arr[i % arr.length].title;
+    b1.textContent = (arr[i % arr.length].time || '') + ' · 点击查看';
+    a1.style.opacity = 1; b1.style.opacity = 1;
+  }, 240);
+}
+function nbStart(){
+  if(nbTimer) return;
+  nbTimer = setInterval(function(){
+    var n = ntList().length; if(n < 2) return;
+    nbIdx = (nbIdx + 1) % n;
+    nbPaint(nbIdx);
+  }, 4200);
+}
+function renderNoticePage(){
+  var box = document.getElementById('noticeBody'); if(!box) return;
+  var arr = ntList();
+  if(!arr.length){ box.innerHTML = '<div class="nt-empty">暂无公告</div>'; return; }
+  box.innerHTML = arr.map(function(n, i){
+    var t = String(n.banner || '公告');
+    var cls = t.length <= 4 ? '' : (t.length <= 6 ? ' sm' : ' xs');
+    return '<div class="nt-item">' +
+      '<div class="nt-date">' + esc(n.time || '') + '</div>' +
+      '<div class="nt-card" onclick="ntToggle(this)">' +
+        '<div class="nt-banner' + cls + '">' + esc(t) + '</div>' +
+        '<div class="nt-inner">' +
+          '<div class="nt-title">' + esc(n.title || '') + '</div>' +
+          '<div class="nt-text">' + esc(n.body || '') + '</div>' +
+          '<div class="nt-more">点击展开全文</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+function ntToggle(el){
+  if(!el) return;
+  el.classList.toggle('open');
+  var m = el.querySelector('.nt-more');
+  if(m) m.textContent = el.classList.contains('open') ? '收起' : '点击展开全文';
+}
+function openNotice(){
+  setTab('tabMine');
+  renderNoticePage();
+  showScreen('noticeScreen');
+  var b = document.getElementById('noticeBody'); if(b) b.scrollTop = 0;
+}
+
+/* ===== 报价变动 / 历史涨跌 ===== */
+var PHIST, PH_KEY='yd_price_hist_v1', pcDir, pcCat, pcFrom;
+
+function histKey(cat,brand,name){ return cat+'||'+brand+'||'+name; }
+function jsq(s){ return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;'); }
+function phDayBack(n){
+  var d=new Date(); d.setDate(d.getDate()-n+1);
+  return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+}
+function loadHist(){
+  try{ var s=localStorage.getItem(PH_KEY); if(s){ var o=JSON.parse(s); if(o&&o.m) PHIST=o; } }catch(e){}
+  renderChgEntry();
+  if(location.protocol!=='http:'&&location.protocol!=='https:') return;
+  try{
+    fetch('price-history.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(o){
+      if(!o||!o.m) return;
+      PHIST=o;
+      try{ localStorage.setItem(PH_KEY, JSON.stringify(o)); }catch(e){}
+      renderChgAll();
+    }).catch(function(){});
+  }catch(e){}
+}
+function renderChgAll(){
+  renderChgEntry();
+  var ls=document.getElementById('listScreen');
+  if(ls && !ls.classList.contains('hidden')) renderModels();
+  var ps=document.getElementById('priceChangeScreen');
+  if(ps && !ps.classList.contains('hidden')) renderPcPage();
+}
+function phDate(i){ return (PHIST&&PHIST.days&&PHIST.days[i])||''; }
+function phGrades(cat,brand,name,spec){
+  if(!PHIST||!PHIST.m) return null;
+  var r=PHIST.m[histKey(cat,brand,name)]; if(!r||!r.s) return null;
+  var gn=PHIST.gn||[], gi=r.gi||[], s=r.s||[], out={}, i, k;
+  for(i=0;i<gi.length;i++){
+    var pts=[];
+    for(k=0;k<s.length;k++){ var v=s[k][1][i]; if(v!=null) pts.push([phDate(s[k][0]), v]); }
+    if(pts.length) out[gn[gi[i]]]=pts;
+  }
+  return out;
+}
+function phDelta(pts){
+  if(!pts||pts.length<2) return null;
+  var cur=pts[pts.length-1], prev=pts[pts.length-2];
+  if(cur[1]===prev[1]) return null;
+  return {d:cur[1]-prev[1], pct: prev[1]?((cur[1]-prev[1])/prev[1]*100):0, date:cur[0], from:prev[1], to:cur[1]};
+}
+function phPct(p){ return (p>0?'+':'')+Number(p).toFixed(1)+'%'; }
+function chgChip(cat, brand, m){
+  var map=phGrades(cat,brand,m.name,m.spec); if(!map) return '';
+  var gs=gradesOf(m), lp=0, lowName='';
+  for(var i=0;i<gs.length;i++){ var v=gs[i].price||0; if(v>0&&(!lp||v<lp)){ lp=v; lowName=gs[i].name; } }
+  if(!lowName) return '';
+  var dn=phDelta(map[lowName]); if(!dn) return '';
+  var up=dn.d>0;
+  return '<span class="chg '+(up?'up':'down')+'">'+(up?'↑':'↓')+Math.abs(dn.d)+'</span><span class="chgd">'+phPct(dn.pct)+'</span>';
+}
+function gradeChgHtml(gname){
+  if(!curModel) return '';
+  var m=DATA[currentCat][curModel.brand][curModel.index]; if(!m) return '';
+  var map=phGrades(currentCat,curModel.brand,m.name,m.spec); if(!map) return '';
+  var dn=phDelta(map[gname]); if(!dn) return '';
+  return '<span class="gr-chg '+(dn.d>0?'up':'down')+'">较上次 '+(dn.d>0?'↑':'↓')+Math.abs(dn.d)+'（'+phPct(dn.pct)+'）</span>';
+}
+function pcEntries(){
+  var out=[], m=(PHIST&&PHIST.m)||{}, gn=(PHIST&&PHIST.gn)||[], k, g, i;
+  for(k in m){
+    var p=k.split('||'), r=m[k], gi=r.gi||[], s=r.s||[];
+    for(g=0; g<gi.length; g++){
+      for(i=1;i<s.length;i++){
+        var o=s[i-1][1][g], n=s[i][1][g];
+        if(o==null||n==null||o===n) continue;
+        out.push({cat:p[0],brand:p[1],name:p[2],spec:'',grade:gn[gi[g]]||'',from:o,to:n,d:n-o,
+          pct:o?((n-o)/o*100):0, date: phDate(s[i][0])});
+      }
+    }
+  }
+  out.sort(function(a,b){ return a.date<b.date?1:(a.date>b.date?-1:0); });
+  return out;
+}
+function phRecent(days){
+  var cut=phDayBack(days), arr=pcEntries(), up=0, down=0, set={};
+  for(var i=0;i<arr.length;i++){
+    if(arr[i].date.slice(0,10)<cut) continue;
+    if(arr[i].d>0) up++; else down++;
+    set[arr[i].brand+'|'+arr[i].name]=1;
+  }
+  return {up:up, down:down, models:Object.keys(set).length};
+}
+function renderChgEntry(){
+  var r=phRecent(7), t;
+  if(!PHIST) t='读取中…';
+  else if(!r.up && !r.down) t='近 7 日暂无调价 · 自 '+(PHIST.start||'')+' 起记录';
+  else t='近 7 日 '+r.up+' 涨 · '+r.down+' 跌';
+  var b=document.getElementById('pcBarHint'); if(b) b.textContent=t;
+  var mi=document.getElementById('miChgHint');
+  if(mi) mi.textContent = (!PHIST)?'—':((r.up||r.down)?(r.up+' 涨 '+r.down+' 跌'):'暂无');
+}
+function openPriceChange(){
+  pcFrom = document.getElementById('mineScreen').classList.contains('hidden') ? 'list' : 'mine';
+  if(!pcDir) pcDir='all'; if(!pcCat) pcCat='all';
+  closeAll(); syncPcTabs(); renderPcPage(); showScreen('priceChangeScreen');
+  var b=document.getElementById('pcBody'); if(b) b.scrollTop=0;
+}
+function backFromChange(){ closeAll(); showScreen(pcFrom==='mine'?'mineScreen':'listScreen'); }
+function setPcFilter(f){
+  if(f==='all'||f==='up'||f==='down'){ pcDir=f; if(f==='all') pcCat='all'; }
+  else pcCat=f;
+  syncPcTabs(); renderPcPage();
+}
+function syncPcTabs(){
+  var a=document.querySelectorAll('#pcDir .pc-tab'), b=document.querySelectorAll('#pcCat .pc-tab'), i;
+  for(i=0;i<a.length;i++) a[i].className='pc-tab'+(a[i].getAttribute('data-f')===pcDir?' on':'');
+  for(i=0;i<b.length;i++) b[i].className='pc-tab'+(b[i].getAttribute('data-f')===pcCat?' on':'');
+}
+function renderPcPage(){
+  var box=document.getElementById('pcBody'); if(!box) return;
+  if(!PHIST){ box.innerHTML='<div class="pc-empty">正在读取报价记录…</div>'; return; }
+  var arr=pcEntries(), r7=phRecent(7), i;
+  var h='<div class="pc-stat">'+
+    '<i><b style="color:#e03131">'+r7.up+'</b><span>近7日涨价(档位)</span></i>'+
+    '<i><b style="color:#0b9e6f">'+r7.down+'</b><span>近7日降价(档位)</span></i>'+
+    '<i><b>'+r7.models+'</b><span>涉及机型</span></i></div>';
+  var groups=[], gmap={};
+  for(i=0;i<arr.length;i++){
+    var e=arr[i];
+    if(pcDir==='up'&&e.d<=0) continue;
+    if(pcDir==='down'&&e.d>=0) continue;
+    if(pcCat!=='all'&&e.cat!==pcCat) continue;
+    var dd0=e.date.slice(0,10), gk=dd0+'|'+e.cat+'|'+e.brand+'|'+e.name;
+    var gp=gmap[gk];
+    if(!gp){ gp={date:dd0,cat:e.cat,brand:e.brand,name:e.name,gs:[]}; gmap[gk]=gp; groups.push(gp); }
+    gp.gs.push(e);
+  }
+  if(!groups.length){
+    h+='<div class="pc-empty">'+(arr.length?'没有符合筛选条件的变动':'已为 '+Object.keys(PHIST.m||{}).length+' 台机型建立报价基准（'+(PHIST.start||'')+'）。<br>之后每次更新报价，涨跌都会自动出现在这里，机型详情里也能看到每档的涨跌记录。')+'</div>';
+  }else{
+    if(groups.length>200) groups=groups.slice(0,200);
+    var day='';
+    for(i=0;i<groups.length;i++){
+      var g=groups[i];
+      if(g.date!==day){ day=g.date; h+='<div class="pc-day">'+day+'</div>'; }
+      var main=g.gs[0], j;
+      for(j=0;j<g.gs.length;j++){ if(g.gs[j].grade==='开机屏好'){ main=g.gs[j]; break; } }
+      var chips='';
+      for(j=0;j<g.gs.length && j<6;j++){
+        var x=g.gs[j], u=x.d>0;
+        chips+='<span class="cg '+(u?'up':'down')+'">'+esc(x.grade)+(u?' ↑':' ↓')+Math.abs(x.d)+'</span>';
+      }
+      if(g.gs.length>6) chips+='<span class="cg">等 '+g.gs.length+' 档</span>';
+      var mu=main.d>0;
+      h+='<div class="pc-item" onclick="gotoModel(\''+jsq(g.cat)+'\',\''+jsq(g.brand)+'\',\''+jsq(g.name)+'\')">'+
+        '<div class="l"><div class="nm">'+esc(g.brand)+' '+esc(g.name)+'</div><div class="cgbox">'+chips+'</div></div>'+
+        '<div class="r"><div class="np">'+main.to+'</div><div class="op">'+main.from+'</div>'+
+        '<div class="dl '+(mu?'up':'down')+'">'+(mu?'↑':'↓')+Math.abs(main.d)+' '+phPct(main.pct)+'</div></div></div>';
+    }
+  }
+  box.innerHTML=h;
+}
+function gotoModel(cat, brand, name, spec){
+  if(!DATA[cat]){ showToast('该品类暂未开放'); return; }
+  var alias={'苹果':'iPhone','VIVO':'vivo'};
+  currentCat=cat;
+  var bl=brandList(cat);
+  if(bl.indexOf(brand)<0 && alias[brand] && bl.indexOf(alias[brand])>=0) brand=alias[brand];
+  currentBrand=brand;
+  var si=document.getElementById('searchInput'); if(si){ si.value=''; syncSearchClear(); }
+  renderCats(); renderBrands(); renderModels();
+  showScreen('listScreen'); setTab('tabHome');
+  var arr=DATA[cat][brand]||[], idx=-1, i;
+  for(i=0;i<arr.length;i++){ if(arr[i].name===name && (!spec || (arr[i].spec||'')===spec)){ idx=i; break; } }
+  if(idx<0){ for(i=0;i<arr.length;i++){ if(arr[i].name===name){ idx=i; break; } } }
+  if(idx>=0) setTimeout(function(){ openGrade(idx); }, 80);
+  else showToast('没找到该机型，可用搜索框查型号');
+}
+function openHist(){
+  if(!curModel){ showToast('请先选择机型'); return; }
+  var m=DATA[currentCat][curModel.brand][curModel.index]; if(!m) return;
+  var gs=gradesOf(m), map=phGrades(currentCat,curModel.brand,m.name,m.spec);
+  document.getElementById('hsTitle').textContent=(m.name||'机型')+' · 历史价';
+  var h='', i;
+  if(!map){
+    h='<div class="pc-empty">暂无历史记录。<br>报价更新后会自动记录每一次涨跌。</div>';
+  }else{
+    for(i=0;i<gs.length;i++){
+      var pts=map[gs[i].name]||[], dn=phDelta(pts);
+      var cur=pts.length?pts[pts.length-1][1]:gs[i].price, base=pts.length?pts[0]:null;
+      h+='<div class="hs-row"><div class="hs-h"><span class="hs-n">'+esc(gs[i].name)+'</span><span class="hs-p">'+cur+' 元</span></div>';
+      if(dn) h+='<div class="hs-m">较上次 '+(dn.d>0?'<span class="up">↑':'<span class="down">↓')+Math.abs(dn.d)+' 元（'+phPct(dn.pct)+'）</span> · '+dn.date+'</div>';
+      else h+='<div class="hs-m">近期无调价</div>';
+      if(base && pts.length>1){
+        var diff=cur-base[1];
+        h+='<div class="hs-m">较 '+String(base[0]).slice(0,10)+' 首次记录：'+(diff===0?'持平':((diff>0?'<span class="up">↑':'<span class="down">↓')+Math.abs(diff)+' 元（'+phPct(base[1]?diff/base[1]*100:0)+'）</span>'))+'</div>';
+      }
+      h+='</div>';
+    }
+    var tl=[], gn;
+    for(gn in map){
+      var p=map[gn];
+      for(var k=1;k<p.length;k++){ if(p[k][1]!==p[k-1][1]) tl.push({d:String(p[k][0]), g:gn, from:p[k-1][1], to:p[k][1]}); }
+    }
+    tl.sort(function(a,b){ return a.d<b.d?1:(a.d>b.d?-1:0); });
+    if(tl.length){
+      h+='<div class="sec-title" style="font-size:14px">涨跌记录</div>';
+      for(var t=0;t<tl.length&&t<20;t++){
+        var o=tl[t], dd=o.to-o.from;
+        h+='<div class="hs-m" style="font-size:12px;color:#6b7280">'+o.d+' · '+esc(o.g)+' '+o.from+'→'+o.to+
+           ' <span class="'+(dd>0?'up':'down')+'">'+(dd>0?'↑':'↓')+Math.abs(dd)+'（'+phPct(o.from?dd/o.from*100:0)+'）</span></div>';
+      }
+    }
+  }
+  document.getElementById('hsBody').innerHTML=h;
+  showDrawer('histDrawer');
+}
+loadHist();
+
+
 </script>
+
 
 </body>
 </html>
+
